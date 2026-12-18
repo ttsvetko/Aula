@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /progress
+Disallow: /settings
+Disallow: /flashcards
+Disallow: /exercises
+Disallow: /tests
