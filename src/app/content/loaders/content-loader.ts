@@ -1,9 +1,12 @@
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, shareReplay, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, forkJoin, map, shareReplay, switchMap, throwError } from 'rxjs';
 import {
   ContentManifest,
   ContentPartition,
+  ContentEntry,
+  CourseCatalog, GrammarCatalog, VocabularyCatalog,
+  courseCatalogSchema, grammarCatalogSchema, vocabularyCatalogSchema,
   contentIdSchema,
   contentManifestSchema,
   contentPartitionSchema,
@@ -34,6 +37,34 @@ export class ContentLoader {
   private readonly http = inject(HttpClient);
   private manifestRequest?: Observable<ContentManifest>;
   private readonly partitionRequests = new Map<string, Observable<ContentPartition>>();
+  private readonly catalogRequests = new Map<string, Observable<CourseCatalog | VocabularyCatalog | GrammarCatalog>>();
+
+  loadCourses(): Observable<CourseCatalog> { return this.loadCatalog('/data/curriculum/curriculum-course.json', courseCatalogSchema) as Observable<CourseCatalog>; }
+  loadVocabulary(): Observable<VocabularyCatalog> { return this.loadCatalog('/data/entities/vocabulary.json', vocabularyCatalogSchema) as Observable<VocabularyCatalog>; }
+  loadGrammar(): Observable<GrammarCatalog> { return this.loadCatalog('/data/entities/grammar.json', grammarCatalogSchema) as Observable<GrammarCatalog>; }
+
+  loadLessonEntries(): Observable<ContentEntry[]> {
+    return this.loadManifest().pipe(switchMap(manifest => {
+      const lessonPartitions = manifest.partitions.filter(partition => partition.id.startsWith('lesson-'));
+      if (lessonPartitions.length === 0) return forkJoin([]).pipe(map(() => [] as ContentEntry[]));
+      return forkJoin(lessonPartitions.map(partition => this.loadPartition(partition.id))).pipe(
+        map(partitions => partitions.flatMap(partition => partition.entries.filter(entry => entry.kind === 'lesson') as ContentEntry[])),
+      );
+    }));
+  }
+
+  private loadCatalog<T>(path: string, schema: { safeParse(value: unknown): { success: true; data: T } | { success: false; error: { message: string } } }): Observable<T> {
+    let request = this.catalogRequests.get(path) as Observable<T> | undefined;
+    if (!request) {
+      request = this.http.get(path, { observe: 'response', responseType: 'text' }).pipe(
+        map(response => this.decode(response, schema, path)),
+        catchError((error: unknown) => { this.catalogRequests.delete(path); return throwError(() => this.toLoadError(error)); }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+      this.catalogRequests.set(path, request as Observable<CourseCatalog | VocabularyCatalog | GrammarCatalog>);
+    }
+    return request;
+  }
 
   loadManifest(): Observable<ContentManifest> {
     if (!this.manifestRequest) {

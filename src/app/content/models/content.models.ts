@@ -161,6 +161,17 @@ export const contentPartitionSchema = z
   })
   .strict();
 
+export const courseCatalogSchema = z.object({ schemaVersion: z.literal(1), entries: z.array(z.object({
+  id: contentIdSchema, kind: z.literal('curriculum-course'), level: cefrLevelSchema,
+  title: z.object({ es: z.string(), bg: z.string().optional() }).strict(),
+  modules: z.array(z.object({ id: contentIdSchema, title: z.object({ es: z.string(), bg: z.string().optional() }).strict(), lessons: z.array(contentIdSchema) }).strict()),
+}).strict()) }).strict();
+export const vocabularyCatalogSchema = z.object({ schemaVersion: z.literal(1), entries: z.array(vocabularyEntrySchema) }).strict();
+export const grammarCatalogSchema = z.object({ schemaVersion: z.literal(1), entries: z.array(grammarEntrySchema) }).strict();
+export type CourseCatalog = z.infer<typeof courseCatalogSchema>;
+export type VocabularyCatalog = z.infer<typeof vocabularyCatalogSchema>;
+export type GrammarCatalog = z.infer<typeof grammarCatalogSchema>;
+
 export type ContentManifest = z.infer<typeof contentManifestSchema>;
 export type ContentPartition = z.infer<typeof contentPartitionSchema>;
 

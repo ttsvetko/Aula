@@ -633,8 +633,20 @@ export async function compileContentTree(
   }
   if (!auxiliaryByKind.has('media')) await rm(path.join(dataRoot, 'media', 'media.json'), { force: true });
   for (const boundary of ['media', 'h5p', 'curriculum']) await mkdir(path.join(dataRoot, boundary), { recursive: true });
-  const prerenderRoutes = ['/courses/a1', ...entries.filter((entry) => entry.kind === 'lesson').map((entry) => `/lessons/${entry.id}`)].sort((a, b) => a.localeCompare(b, 'en'));
+  const courses = auxiliary.filter(({ value }) => value.kind === 'curriculum-course').map(({ value }) => `/courses/${String(value.level).toLowerCase()}`);
+  const publicEntries = [
+    ...entries.filter((entry) => entry.kind === 'lesson').map((entry) => `/lessons/${entry.id}`),
+    ...auxiliary.filter(({ value }) => value.kind === 'vocabulary').map(({ value }) => `/dictionary/${String(value.id)}`),
+    ...auxiliary.filter(({ value }) => value.kind === 'grammar').map(({ value }) => `/grammar/${String(value.id)}`),
+  ];
+  const prerenderRoutes = [...new Set([...courses, ...publicEntries])].sort((a, b) => a.localeCompare(b, 'en'));
   await writeFile(path.join(dataRoot, 'prerender-routes.json'), stableJson(prerenderRoutes), 'utf8');
+  const projectRoot = path.dirname(sourceRoot);
+  await mkdir(path.join(projectRoot, 'src/app/generated'), { recursive: true });
+  const siteOrigin = process.env['PUBLIC_SITE_ORIGIN'] ?? 'https://hola-espanol.pages.dev';
+  await writeFile(path.join(projectRoot, 'src/app/generated/public-routes.ts'), `// Generated from the published content manifest. Do not edit.\nexport const publishedPublicRoutes = ${JSON.stringify(prerenderRoutes)} as const;\nexport const publicSiteOrigin = ${JSON.stringify(siteOrigin)};\n`, 'utf8');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/courses', '/dictionary', '/grammar', ...prerenderRoutes].map(route => `  <url><loc>${siteOrigin}${route}</loc></url>`).join('\n')}\n</urlset>\n`;
+  await writeFile(path.join(publicRoot, 'sitemap.xml'), sitemap, 'utf8');
   const artifactPaths = [
     ...partitions.map(({ path: artifactPath }) => artifactPath),
     ...[...auxiliaryByKind.keys()].map((kind) => `/data/${kind === 'media' ? 'media' : kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : 'entities'}/${kind}.json`),

@@ -11,7 +11,7 @@ const outputRoot = path.join(projectRoot, 'dist', projectName, 'browser');
 
 assert.equal(angularJson.projects[projectName].architect.build.options.outputMode, 'static', 'Angular outputMode must be static');
 
-const requiredFiles = ['index.html', 'index.csr.html', 'courses.html', '404.html', '_headers', '_redirects', 'data/manifest.json', 'data/artifacts.json', 'data/prerender-routes.json', 'data/curriculum/curriculum-course.json', 'data/entities/vocabulary.json', 'data/entities/grammar.json', 'data/entities/exercise.json', 'data/entities/test.json', 'data/h5p/h5p.json'];
+const requiredFiles = ['index.html', 'index.csr.html', 'courses.html', '404.html', '_headers', '_redirects', 'sitemap.xml', 'data/manifest.json', 'data/artifacts.json', 'data/prerender-routes.json', 'data/curriculum/curriculum-course.json', 'data/entities/vocabulary.json', 'data/entities/grammar.json', 'data/entities/exercise.json', 'data/entities/test.json', 'data/h5p/h5p.json'];
 for (const relativePath of requiredFiles) {
   await readFile(path.join(outputRoot, relativePath));
 }
@@ -40,6 +40,8 @@ for (const family of ['dashboard', 'progress', 'settings', 'flashcards', 'exerci
 for (const forbidden of ['/', '/*', '/courses/*', '/lessons/*', '/dictionary/*', '/grammar/*']) {
   assert.ok(!redirectSources.has(forbidden), `public or wildcard route must not be rewritten: ${forbidden}`);
 }
+const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
+assert.match(sitemap, /<urlset/iu);
 for (const [source, destination, status] of redirects) {
   assert.equal(destination, '/index.csr.html', `unexpected rewrite destination for ${source}`);
   assert.equal(status, '200', `client route must use an internal 200 rewrite: ${source}`);
@@ -55,8 +57,15 @@ for (const partition of manifest.partitions) {
   JSON.parse(await readFile(path.join(outputRoot, partition.path.slice(1)), 'utf8'));
 }
 const prerenderRoutes = JSON.parse(await readFile(path.join(outputRoot, 'data/prerender-routes.json'), 'utf8'));
-assert.ok(prerenderRoutes.includes('/lessons/saludos'));
-assert.ok(prerenderRoutes.includes('/lessons/presentarse'));
+for (const route of prerenderRoutes) {
+  const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`;
+  const html = await readFile(path.join(outputRoot, file), 'utf8');
+  assert.match(html, /<h1\b[^>]*>[^<]+/iu, `prerendered route must contain a visible heading: ${route}`);
+  assert.match(html, /<link rel="canonical" href="[^" ]+"/iu, `missing canonical metadata for ${route}`);
+  assert.match(html, /property="og:title"/iu, `missing Open Graph title for ${route}`);
+  assert.match(html, /property="og:description"/iu, `missing Open Graph description for ${route}`);
+}
+for (const route of ['/lessons/saludos', '/lessons/presentarse', '/dictionary/hola', '/dictionary/llamarse', '/grammar/ser-identidad', '/grammar/signos-de-interrogacion']) assert.ok(prerenderRoutes.includes(route), `missing public route ${route}`);
 const artifactManifest = JSON.parse(await readFile(path.join(outputRoot, 'data/artifacts.json'), 'utf8'));
 assert.equal(artifactManifest.schemaVersion, 1);
 assert.ok(artifactManifest.artifacts.some(({ path }) => path === '/data/h5p/h5p.json'));

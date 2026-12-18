@@ -7,19 +7,35 @@ export const routes: Routes = [
   },
   {
     path: 'courses',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.courses.title', descriptionKey: 'page.courses.description' },
+    loadComponent: () => import('./features/courses/courses').then(module => module.CoursesPage),
+  },
+  {
+    path: 'courses/:courseId',
+    loadComponent: () => import('./features/courses/course-detail').then(module => module.CourseDetailPage),
+  },
+  {
+    path: 'lessons/:lessonId',
+    loadComponent: () => import('./features/lessons/lesson').then(module => module.LessonPage),
+  },
+  {
+    path: 'dictionary',
+    loadComponent: () => import('./features/dictionary/dictionary').then(module => module.DictionaryPage),
+  },
+  {
+    path: 'dictionary/:wordId',
+    loadComponent: () => import('./features/dictionary/dictionary').then(module => module.DictionaryPage),
+  },
+  {
+    path: 'grammar',
+    loadComponent: () => import('./features/grammar/grammar').then(module => module.GrammarPage),
+  },
+  {
+    path: 'grammar/:topicId',
+    loadComponent: () => import('./features/grammar/grammar').then(module => module.GrammarPage),
   },
   {
     path: 'dashboard',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.dashboard.title', descriptionKey: 'page.dashboard.description' },
+    loadComponent: () => import('./features/dashboard/dashboard').then(module => module.DashboardPage),
   },
   {
     path: 'progress',

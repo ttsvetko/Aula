@@ -6,3 +6,4 @@ Disallow: /settings
 Disallow: /flashcards
 Disallow: /exercises
 Disallow: /tests
+Sitemap: https://hola.example/sitemap.xml
