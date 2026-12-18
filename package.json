@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "start:prod": "ng serve --configuration production",
+    "start:prod": "npm run build && node scripts/serve-production.mjs",
     "build": "npm run content:compile && ng build && node scripts/build-validation/verify-build.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
