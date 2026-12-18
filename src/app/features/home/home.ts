@@ -1,0 +1,53 @@
+import { Component, inject } from '@angular/core';
+import { LucideBookOpen } from '@lucide/angular';
+import { LocaleService } from '../../core/i18n/locale.service';
+
+@Component({
+  selector: 'app-home',
+  imports: [LucideBookOpen],
+  template: `
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome__icon" aria-hidden="true"><svg lucideBookOpen></svg></div>
+      <p class="eyebrow">{{ locale.text('app.name') }}</p>
+      <h1 id="welcome-title">{{ locale.text('home.title') }}</h1>
+      <p class="welcome__description">{{ locale.text('home.description') }}</p>
+    </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    .welcome {
+      max-width: 46rem;
+      margin: clamp(2rem, 8vw, 6rem) auto;
+      padding: 2rem;
+    }
+    .welcome__icon {
+      color: var(--app-accent);
+    }
+    .welcome__icon svg {
+      width: 2rem;
+      height: 2rem;
+    }
+    .eyebrow {
+      color: var(--app-muted);
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      max-width: 14ch;
+      margin: 0.75rem 0;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      line-height: 1.05;
+    }
+    .welcome__description {
+      max-width: 38rem;
+      color: var(--app-muted);
+      font-size: 1.15rem;
+      line-height: 1.7;
+    }
+  `,
+})
+export class HomePage {
+  protected readonly locale = inject(LocaleService);
+}
