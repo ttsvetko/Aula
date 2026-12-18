@@ -34,3 +34,5 @@ The production static site is emitted to `dist/hola-espanol/browser`; deploy tha
 ## OpenSpec
 
 OpenSpec 2.4.1 is initialized in `openspec/` with the `spec-driven` schema. The completed Stage 1 change is archived under `openspec/changes/archive/` and its capabilities are in `openspec/specs/`.
+
+The overarching product plan is kept as [architecture documentation](docs/architecture/MASTER_IMPLEMENTATION_PLAN_v2.9.md); OpenSpec contains the capability specs and implementation changes.
