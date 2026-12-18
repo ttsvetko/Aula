@@ -1,0 +1,6 @@
+id: actividad-saludos
+kind: h5p
+title: Diálogo de saludos
+contentType: H5P.Dialogcards
+deploymentUrl: null
+references: [saludos]

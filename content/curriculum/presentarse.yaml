@@ -1,0 +1,24 @@
+id: presentarse
+kind: lesson
+level: A1
+title:
+  es: Presentarse
+  bg: Представяне
+references: [ser-identidad, hola]
+markdown: |-
+  # Presentarse
+
+  **Objetivos:** decir el nombre y preguntar cómo se llama otra persona.
+
+  :::example
+  es: «Me llamo Ana. ¿Cómo te llamas?»
+  bg: „Казвам се Ана. Как се казваш?“
+  :::
+
+  :::vocabulary
+  id: llamarse
+  :::
+
+  :::grammar
+  id: ser-identidad
+  :::

@@ -129,3 +129,24 @@ test('content compilation rejects duplicate IDs and produces deterministic parti
   await writeFile(path.join(source, 'two.yaml'), entry.replace('Hola', 'Adios'), 'utf8');
   await assert.rejects(() => compileContentTree(source, output), ContentValidationError);
 });
+
+test('starter corpus is authentic, linked, and compiles into curriculum, exercise and H5P artifacts', async () => {
+  const project = process.cwd();
+  await compileContentTree(path.join(project, 'content'), path.join(project, 'public'), false);
+  const salutations = parseYamlContent(await readFile(path.join(project, 'content/curriculum/saludos.yaml'), 'utf8'), 'content/curriculum/saludos.yaml') as { markdown: string };
+  assert.match(salutations.markdown, /buenos días/u);
+  const introductions = parseYamlContent(await readFile(path.join(project, 'content/curriculum/presentarse.yaml'), 'utf8'), 'content/curriculum/presentarse.yaml') as { markdown: string };
+  assert.match(introductions.markdown, /¿Cómo te llamas\?/u);
+  const grammar = parseYamlContent(await readFile(path.join(project, 'content/grammar/signos-de-interrogacion.yaml'), 'utf8'), 'content/grammar/signos-de-interrogacion.yaml') as { explanation: string; categories: string[] };
+  assert.match(grammar.explanation, /¿ y terminan con \?/u);
+  assert.ok(grammar.categories.includes('questions'));
+});
+
+test('cross-entity references fail with content ID and source path', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'hola-refs-'));
+  temporaryRoots.push(root);
+  const source = path.join(root, 'content');
+  await mkdir(source, { recursive: true });
+  await writeFile(path.join(source, 'lesson.yaml'), 'id: lesson-a\nkind: lesson\nlevel: A1\ntitle:\n  es: Hola\nreferences: [missing-entry]\nmarkdown: Hola.\n', 'utf8');
+  await assert.rejects(() => compileContentTree(source, path.join(root, 'public'), false), /lesson\.yaml:1:1 \[lesson-a\].*missing-entry/u);
+});

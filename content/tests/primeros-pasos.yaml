@@ -1,0 +1,7 @@
+id: prueba-primeros-pasos
+kind: test
+level: A1
+title:
+  es: "Repaso: primeros pasos"
+exerciseIds: [ejercicio-presentarse]
+passPercent: 70

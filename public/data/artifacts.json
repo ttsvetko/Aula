@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "e32bb5077e5ebcc3a04e11d9cd04009b6704004d8b3c49c7e30a00ddaace89b5",
+  "artifacts": [
+    {
+      "path": "/data/curriculum/curriculum-course.json"
+    },
+    {
+      "path": "/data/entities/exercise.json"
+    },
+    {
+      "path": "/data/entities/grammar.json"
+    },
+    {
+      "path": "/data/entities/test.json"
+    },
+    {
+      "path": "/data/entities/vocabulary.json"
+    },
+    {
+      "path": "/data/h5p/h5p.json"
+    },
+    {
+      "path": "/data/partitions/lesson-a1.json"
+    },
+    {
+      "path": "/data/prerender-routes.json"
+    }
+  ]
+}

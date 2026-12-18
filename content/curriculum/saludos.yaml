@@ -1,0 +1,27 @@
+id: saludos
+kind: lesson
+level: A1
+title:
+  es: Saludos básicos
+  bg: Основни поздрави
+markdown: |-
+  # Saludos básicos
+
+  **Objetivos:** reconocer y usar saludos y despedidas habituales.
+
+  :::example
+  es: «Hola, buenos días.»
+  bg: „Здравейте, добро утро.“
+  :::
+
+  :::bg
+  En España, *buenos días* se usa normalmente por la mañana. *Hola* sirve a cualquier hora.
+  :::
+
+  :::vocabulary
+  id: hola
+  :::
+
+  :::grammar
+  id: signos-de-interrogacion
+  :::

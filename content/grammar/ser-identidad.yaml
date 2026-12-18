@@ -1,0 +1,15 @@
+id: ser-identidad
+kind: grammar
+level: A1
+title:
+  es: El verbo ser para identificarse
+  bg: Глаголът ser при представяне
+categories: [verbs, sentence-structure]
+explanation: Se usa ser para decir quién es una persona o cuál es su nombre.
+rules:
+  - El pronombre sujeto puede omitirse porque la forma verbal identifica a la persona.
+examples:
+  - es: Soy Ana.
+    bg: Аз съм Ана.
+commonMistakes:
+  - No se usa estar para decir el nombre o la identidad.

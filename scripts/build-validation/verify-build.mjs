@@ -11,7 +11,7 @@ const outputRoot = path.join(projectRoot, 'dist', projectName, 'browser');
 
 assert.equal(angularJson.projects[projectName].architect.build.options.outputMode, 'static', 'Angular outputMode must be static');
 
-const requiredFiles = ['index.html', 'index.csr.html', 'courses.html', '404.html', '_headers', '_redirects', 'data/manifest.json'];
+const requiredFiles = ['index.html', 'index.csr.html', 'courses.html', '404.html', '_headers', '_redirects', 'data/manifest.json', 'data/artifacts.json', 'data/prerender-routes.json', 'data/curriculum/curriculum-course.json', 'data/entities/vocabulary.json', 'data/entities/grammar.json', 'data/entities/exercise.json', 'data/entities/test.json', 'data/h5p/h5p.json'];
 for (const relativePath of requiredFiles) {
   await readFile(path.join(outputRoot, relativePath));
 }
@@ -54,6 +54,14 @@ for (const partition of manifest.partitions) {
   assert.match(partition.path, /^\/data\/[a-z0-9/-]+\.json$/u);
   JSON.parse(await readFile(path.join(outputRoot, partition.path.slice(1)), 'utf8'));
 }
+const prerenderRoutes = JSON.parse(await readFile(path.join(outputRoot, 'data/prerender-routes.json'), 'utf8'));
+assert.ok(prerenderRoutes.includes('/lessons/saludos'));
+assert.ok(prerenderRoutes.includes('/lessons/presentarse'));
+const artifactManifest = JSON.parse(await readFile(path.join(outputRoot, 'data/artifacts.json'), 'utf8'));
+assert.equal(artifactManifest.schemaVersion, 1);
+assert.ok(artifactManifest.artifacts.some(({ path }) => path === '/data/h5p/h5p.json'));
+const h5p = JSON.parse(await readFile(path.join(outputRoot, 'data/h5p/h5p.json'), 'utf8'));
+assert.equal(h5p.entries[0].deploymentUrl, null, 'unconfigured H5P placeholders must not invent a deployment URL');
 
 const browserFiles = await readdir(outputRoot, { recursive: true, withFileTypes: true });
 const bundleFiles = browserFiles

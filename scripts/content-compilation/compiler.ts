@@ -11,6 +11,12 @@ import { z } from 'zod';
 import {
   compiledContentEntrySchema,
   contentIdSchema,
+  exerciseEntrySchema,
+  grammarEntrySchema,
+  h5pEntrySchema,
+  mediaEntrySchema,
+  testEntrySchema,
+  vocabularyEntrySchema,
 } from '../../src/app/content/models/content.models';
 import type { ContentBlock, InlineNode } from '../../src/app/content/models/content.models';
 
@@ -24,6 +30,11 @@ const sourceEntrySchema = z
     references: z.array(contentIdSchema).default([]),
   })
   .strict();
+const curriculumCourseSchema = z.object({
+  id: contentIdSchema, kind: z.literal('curriculum-course'), level: z.enum(['A1','A2','B1','B2','C1','C2']),
+  title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
+  modules: z.array(z.object({ id: contentIdSchema, title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(), lessons: z.array(contentIdSchema).min(1) }).strict()).min(1),
+}).strict();
 
 const exampleFieldsSchema = z.object({ es: z.string().min(1), bg: z.string().optional() }).strict();
 const referenceFieldsSchema = z.object({ id: contentIdSchema }).strict();
@@ -506,11 +517,22 @@ export async function compileContentTree(
   }
 
   const entries: Array<z.infer<typeof compiledContentEntrySchema> & { references: string[] }> = [];
+  const auxiliary: Array<{ value: Record<string, unknown>; file: string }> = [];
   const ids = new Map<string, string>();
   for (const file of files) {
     const relativePath = path.relative(process.cwd(), file).split(path.sep).join('/');
     const source = await readFile(file, 'utf8');
-    const entry = compileEntry(parseYamlContent(source, relativePath), relativePath);
+    const parsed = parseYamlContent(source, relativePath);
+    const kind = typeof parsed === 'object' && parsed !== null && 'kind' in parsed ? parsed.kind : undefined;
+    const specialized = ({ vocabulary: vocabularyEntrySchema, grammar: grammarEntrySchema, exercise: exerciseEntrySchema, test: testEntrySchema, media: mediaEntrySchema, h5p: h5pEntrySchema, 'curriculum-course': curriculumCourseSchema } as const);
+    if (typeof kind === 'string' && kind in specialized) {
+      const schema = specialized[kind as keyof typeof specialized];
+      const result = schema.safeParse(parsed);
+      if (!result.success) fail(relativePath, result.error.issues[0].message, undefined, typeof (parsed as {id?: unknown}).id === 'string' ? (parsed as {id:string}).id : undefined);
+      auxiliary.push({ value: result.data as Record<string, unknown>, file: relativePath });
+      continue;
+    }
+    const entry = compileEntry(parsed, relativePath);
     const priorFile = ids.get(entry.id);
     if (priorFile)
       fail(
@@ -523,16 +545,31 @@ export async function compileContentTree(
     entries.push(entry);
   }
 
+  const allIds = new Set([...entries.map((entry) => entry.id), ...auxiliary.map(({value}) => value.id as string)]);
+  const collectBlockReferences = (blocks: ContentBlock[]): string[] => blocks.flatMap((block) => {
+    if (block.type === 'vocabulary' || block.type === 'grammar') return [block.id];
+    if (block.type === 'bg' || block.type === 'note' || block.type === 'warning' || block.type === 'quote') return collectBlockReferences(block.type === 'bg' ? block.content : block.type === 'quote' ? block.children : block.content);
+    if (block.type === 'list') return block.items.flatMap(collectBlockReferences);
+    return [];
+  });
   for (const entry of entries) {
-    for (const reference of entry.references) {
-      if (!ids.has(reference))
-        fail(
-          ids.get(entry.id) ?? 'content',
-          `reference ${reference} does not resolve`,
-          undefined,
-          entry.id,
-        );
-    }
+    const sourceFile = ids.get(entry.id) ?? 'content';
+    const referenced = [...entry.references, ...collectBlockReferences(entry.blocks)];
+    for (const reference of referenced) if (!allIds.has(reference)) fail(sourceFile, `reference ${reference} does not resolve`, undefined, entry.id);
+  }
+  const auxIds = new Set<string>();
+  for (const { value, file } of auxiliary) {
+    const id = value.id as string;
+    if (ids.has(id) || auxIds.has(id)) fail(file, `duplicate content ID ${id}`, undefined, id);
+    auxIds.add(id);
+    const refs = [
+      ...(Array.isArray(value.references) ? value.references : []),
+      ...(Array.isArray(value.related) ? value.related : []),
+      ...(Array.isArray(value.exerciseIds) ? value.exerciseIds : []),
+      ...(Array.isArray(value.modules) ? value.modules.flatMap((module) => (module as {lessons?: unknown[]}).lessons ?? []) : []),
+      ...(typeof value.audioRef === 'string' ? [value.audioRef] : []),
+    ];
+    for (const reference of refs) if (typeof reference === 'string' && !allIds.has(reference)) fail(file, `reference ${reference} does not resolve`, undefined, id);
   }
 
   const groups = new Map<string, typeof entries>();
@@ -571,12 +608,45 @@ export async function compileContentTree(
   const dataRoot = path.join(publicRoot, 'data');
   const partitionRoot = path.join(dataRoot, 'partitions');
   await mkdir(partitionRoot, { recursive: true });
+  for (const boundary of ['entities', 'h5p', 'curriculum', 'media']) await mkdir(path.join(dataRoot, boundary), { recursive: true });
   for (const entry of await readdir(partitionRoot))
     await rm(path.join(partitionRoot, entry), { recursive: true, force: true });
   await writeFile(path.join(dataRoot, 'manifest.json'), stableJson(manifest), 'utf8');
   for (const partition of partitions) {
     await writeFile(path.join(partitionRoot, `${partition.id}.json`), partition.json, 'utf8');
   }
+  const auxiliaryByKind = new Map<string, Record<string, unknown>[]>();
+  for (const { value } of auxiliary) {
+    const group = auxiliaryByKind.get(value.kind as string) ?? [];
+    group.push(value); auxiliaryByKind.set(value.kind as string, group);
+  }
+  for (const [kind, values] of auxiliaryByKind) {
+    values.sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
+    const folder = kind === 'media' ? 'media' : kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : 'entities';
+    await mkdir(path.join(dataRoot, folder), { recursive: true });
+    await writeFile(path.join(dataRoot, folder, `${kind}.json`), stableJson({ schemaVersion: 1, entries: values }), 'utf8');
+  }
+  for (const folder of ['entities', 'h5p', 'curriculum']) {
+    const target = path.join(dataRoot, folder);
+    const expected = new Set([...auxiliaryByKind.keys()].filter((kind) => (kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : !['media'].includes(kind) ? 'entities' : '') === folder).map((kind) => `${kind}.json`));
+    for (const item of await readdir(target)) if (!expected.has(item)) await rm(path.join(target, item), { recursive: true, force: true });
+  }
+  if (!auxiliaryByKind.has('media')) await rm(path.join(dataRoot, 'media', 'media.json'), { force: true });
+  for (const boundary of ['media', 'h5p', 'curriculum']) await mkdir(path.join(dataRoot, boundary), { recursive: true });
+  const prerenderRoutes = ['/courses/a1', ...entries.filter((entry) => entry.kind === 'lesson').map((entry) => `/lessons/${entry.id}`)].sort((a, b) => a.localeCompare(b, 'en'));
+  await writeFile(path.join(dataRoot, 'prerender-routes.json'), stableJson(prerenderRoutes), 'utf8');
+  const artifactPaths = [
+    ...partitions.map(({ path: artifactPath }) => artifactPath),
+    ...[...auxiliaryByKind.keys()].map((kind) => `/data/${kind === 'media' ? 'media' : kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : 'entities'}/${kind}.json`),
+    '/data/prerender-routes.json',
+  ].sort((a, b) => a.localeCompare(b, 'en'));
+  const artifactDigests = await Promise.all(artifactPaths.map(async (artifactPath) => [artifactPath, hash(await readFile(path.join(publicRoot, artifactPath.slice(1)), 'utf8'))]));
+  const artifactManifest = {
+    schemaVersion: 1,
+    contentVersion: hash(stableJson(artifactDigests)),
+    artifacts: artifactPaths.map((artifactPath) => ({ path: artifactPath })),
+  };
+  await writeFile(path.join(dataRoot, 'artifacts.json'), stableJson(artifactManifest), 'utf8');
 }
 
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';

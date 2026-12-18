@@ -8,6 +8,42 @@ export type CefrLevel = z.infer<typeof cefrLevelSchema>;
 
 export const interfaceLanguageSchema = z.enum(['bg', 'es']);
 export const contentModeSchema = z.enum(['es-only', 'es-bg']);
+export const grammarCategorySchema = z.enum([
+  'nouns', 'articles', 'gender-number', 'adjectives', 'pronouns', 'verbs',
+  'verb-tenses', 'prepositions', 'adverbs', 'sentence-structure', 'questions',
+  'negation', 'conjunctions',
+]);
+export const vocabularyEntrySchema = z.object({
+  id: contentIdSchema, kind: z.literal('vocabulary'), level: cefrLevelSchema,
+  term: z.string().min(1), translation: z.string().min(1), partOfSpeech: z.string().min(1),
+  gender: z.enum(['masculine', 'feminine']).optional(), plural: z.string().optional(),
+  pronunciation: z.string().optional(), audioRef: contentIdSchema.optional(),
+  irregularForms: z.record(z.string(), z.string()).default({}),
+  examples: z.array(z.object({ es: z.string().min(1), bg: z.string().optional() }).strict()).default([]),
+  categories: z.array(contentIdSchema).default([]), related: z.array(contentIdSchema).default([]),
+}).strict();
+export const grammarEntrySchema = z.object({
+  id: contentIdSchema, kind: z.literal('grammar'), level: cefrLevelSchema,
+  title: z.object({ es: z.string().min(1), bg: z.string().min(1) }).strict(),
+  categories: z.array(grammarCategorySchema).min(1), explanation: z.string().min(1),
+  rules: z.array(z.string().min(1)).default([]), examples: z.array(z.object({ es: z.string().min(1), bg: z.string().optional() }).strict()).default([]),
+  exceptions: z.array(z.string()).default([]), commonMistakes: z.array(z.string()).default([]),
+  references: z.array(contentIdSchema).default([]),
+}).strict();
+export const exerciseEntrySchema = z.object({
+  id: contentIdSchema, kind: z.literal('exercise'), level: cefrLevelSchema,
+  exerciseType: z.enum(['single-choice','multiple-choice','true-false','fill-blank','matching','ordering','translation','text-input','error-correction','reading','listening']),
+  instructions: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
+  prompt: z.string().min(1), answer: z.unknown(), explanation: z.string().min(1),
+  hints: z.array(z.string()).default([]), references: z.array(contentIdSchema).default([]),
+}).strict();
+export const testEntrySchema = z.object({
+  id: contentIdSchema, kind: z.literal('test'), level: cefrLevelSchema,
+  title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
+  exerciseIds: z.array(contentIdSchema).min(1), passPercent: z.number().int().min(0).max(100),
+}).strict();
+export const mediaEntrySchema = z.object({ id: contentIdSchema, kind: z.literal('media'), path: z.string().startsWith('/data/media/'), mediaType: z.enum(['audio','image','video']), attribution: z.string().min(1) }).strict();
+export const h5pEntrySchema = z.object({ id: contentIdSchema, kind: z.literal('h5p'), title: z.string().min(1), deploymentUrl: z.string().url().nullable(), contentType: z.string().min(1), references: z.array(contentIdSchema).default([]) }).strict();
 
 const inlineNodeSchema: z.ZodType<InlineNode> = z.lazy(() =>
   z.discriminatedUnion('type', [

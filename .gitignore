@@ -2,8 +2,6 @@
 
 # Compiled output
 /dist
-/public/data/manifest.json
-/public/data/partitions/
 /tmp
 /out-tsc
 /bazel-out

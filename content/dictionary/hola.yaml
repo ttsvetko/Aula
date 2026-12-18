@@ -1,0 +1,10 @@
+id: hola
+kind: vocabulary
+level: A1
+term: hola
+translation: здравей
+partOfSpeech: interjection
+examples:
+  - es: Hola, Ana.
+    bg: Здравей, Ана.
+categories: [saludos-y-presentaciones]

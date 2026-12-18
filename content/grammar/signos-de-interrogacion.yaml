@@ -1,0 +1,13 @@
+id: signos-de-interrogacion
+kind: grammar
+level: A1
+title:
+  es: Signos de interrogación
+  bg: Въпросителни знаци
+categories: [questions, sentence-structure]
+explanation: En español, las preguntas directas empiezan con ¿ y terminan con ?.
+rules:
+  - El signo inicial se escribe antes de la primera palabra de la pregunta.
+examples:
+  - es: ¿Cómo te llamas?
+    bg: Как се казваш?

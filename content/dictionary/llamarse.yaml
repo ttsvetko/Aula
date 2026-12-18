@@ -1,0 +1,13 @@
+id: llamarse
+kind: vocabulary
+level: A1
+term: llamarse
+translation: казвам се
+partOfSpeech: verb
+irregularForms:
+  yo: me llamo
+  tú: te llamas
+examples:
+  - es: Me llamo Ana.
+    bg: Казвам се Ана.
+categories: [saludos-y-presentaciones]
