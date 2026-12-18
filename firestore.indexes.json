@@ -1,0 +1,15 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "flashcardBuckets",
+      "fieldPath": "cards",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "flashcardBuckets",
+      "fieldPath": "tombstones",
+      "indexes": []
+    }
+  ]
+}

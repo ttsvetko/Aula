@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validContentId(value) {
+      return value is string && value.matches('^[a-z0-9-]+$');
+    }
+
+    function validPreferences(value) {
+      return value is map
+        && value.keys().hasOnly(['interfaceLanguage', 'contentMode'])
+        && (!('interfaceLanguage' in value) || value.interfaceLanguage in ['bg', 'es'])
+        && (!('contentMode' in value) || value.contentMode in ['es-only', 'es-bg']);
+    }
+
+    function validProfile(value) {
+      return value is map
+        && value.keys().hasOnly(['displayName', 'photoURL'])
+        && (!('displayName' in value) || (value.displayName is string && value.displayName.size() <= 100))
+        && (!('photoURL' in value) || (value.photoURL is string && value.photoURL.size() <= 2048));
+    }
+
+    function validUserDocument(data) {
+      return data.keys().hasOnly(['profile', 'preferences', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['createdAt', 'updatedAt'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('profile' in data) || validProfile(data.profile))
+        && (!('preferences' in data) || validPreferences(data.preferences));
+    }
+
+    function validLevelDocument(levelId, data) {
+      return levelId.matches('^(A1|A2|B1|B2|C1|C2)$')
+        && data.keys().hasOnly(['completedLessonIds', 'updatedAt'])
+        && data.keys().hasAll(['completedLessonIds', 'updatedAt'])
+        && data.completedLessonIds is list
+        && data.completedLessonIds.size() <= 500
+        && data.updatedAt is timestamp;
+    }
+
+    function validFlashcardBucket(data) {
+      return data.keys().hasOnly(['schemaVersion', 'cards', 'tombstones', 'updatedAt'])
+        && data.keys().hasAll(['schemaVersion', 'cards', 'tombstones', 'updatedAt'])
+        && data.schemaVersion == 1
+        && data.cards is map
+        && data.cards.size() <= 1000
+        && data.tombstones is list
+        && data.tombstones.size() <= 250
+        && data.updatedAt is timestamp;
+    }
+
+    function validTestAttempt(attemptId, data) {
+      return data.keys().hasOnly([
+          'schemaVersion', 'attemptId', 'testId', 'contentVersion', 'answers',
+          'score', 'passed', 'startedAt', 'completedAt', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'schemaVersion', 'attemptId', 'testId', 'contentVersion', 'answers',
+          'score', 'passed', 'startedAt', 'completedAt', 'createdAt'
+        ])
+        && data.schemaVersion == 1
+        && data.attemptId == attemptId
+        && data.attemptId is string
+        && data.attemptId.size() > 0
+        && data.attemptId.size() <= 128
+        && validContentId(data.testId)
+        && data.contentVersion is string
+        && data.contentVersion.matches('^[a-f0-9]{64}$')
+        && data.answers is map
+        && data.answers.size() <= 200
+        && data.score is number
+        && data.score >= 0
+        && data.score <= 100
+        && data.passed is bool
+        && data.startedAt is timestamp
+        && data.completedAt is timestamp
+        && data.createdAt is timestamp;
+    }
+
+    function validDeviceRegistry(data) {
+      return data.keys().hasOnly(['schemaVersion', 'devices', 'updatedAt'])
+        && data.keys().hasAll(['schemaVersion', 'devices', 'updatedAt'])
+        && data.schemaVersion == 1
+        && data.devices is map
+        && data.devices.size() <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function validStats(periodId, data) {
+      return (periodId == 'all-time' || periodId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'))
+        && data.keys().hasOnly(['completedLessons', 'completedExercises', 'updatedAt'])
+        && data.keys().hasAll(['completedLessons', 'completedExercises', 'updatedAt'])
+        && data.completedLessons is int
+        && data.completedLessons >= 0
+        && data.completedExercises is int
+        && data.completedExercises >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if owns(uid);
+      allow create: if owns(uid) && validUserDocument(request.resource.data);
+      allow update: if owns(uid) && validUserDocument(request.resource.data);
+      allow delete: if owns(uid);
+
+      match /levels/{levelId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && validLevelDocument(levelId, request.resource.data);
+        allow delete: if owns(uid);
+      }
+
+      match /flashcardBuckets/{bucketId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && validContentId(bucketId) && validFlashcardBucket(request.resource.data);
+        allow delete: if owns(uid);
+      }
+
+      match /syncMeta/{metaId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && metaId == 'devices' && validDeviceRegistry(request.resource.data);
+        allow delete: if owns(uid) && metaId == 'devices';
+      }
+
+      match /testAttempts/{attemptId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && validTestAttempt(attemptId, request.resource.data);
+        allow update: if false;
+        allow delete: if owns(uid);
+      }
+
+      match /stats/{periodId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && validStats(periodId, request.resource.data);
+        allow delete: if owns(uid);
+      }
+    }
+  }
+}
