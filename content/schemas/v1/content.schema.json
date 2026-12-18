@@ -23,7 +23,7 @@
     "irregularForms": { "type": "object", "additionalProperties": { "type": "string" } },
     "examples": { "type": "array", "items": { "$ref": "#/$defs/example" } },
     "categories": { "type": "array", "items": { "enum": ["nouns", "articles", "gender-number", "adjectives", "pronouns", "verbs", "verb-tenses", "prepositions", "adverbs", "sentence-structure", "questions", "negation", "conjunctions"] } },
-    "explanation": { "type": "string", "minLength": 1 },
+    "explanation": { "$ref": "#/$defs/localized" },
     "rules": { "type": "array", "items": { "type": "string" } },
     "exceptions": { "type": "array", "items": { "type": "string" } },
     "commonMistakes": { "type": "array", "items": { "type": "string" } },

@@ -13,7 +13,10 @@
         "verbs",
         "sentence-structure"
       ],
-      "explanation": "Se usa ser para decir quién es una persona o cuál es su nombre.",
+      "explanation": {
+        "es": "Se usa ser para decir quién es una persona o cuál es su nombre.",
+        "bg": "Глаголът ser се използва, за да кажем коя е дадена личност или как се казва."
+      },
       "rules": [
         "El pronombre sujeto puede omitirse porque la forma verbal identifica a la persona."
       ],
@@ -41,7 +44,10 @@
         "questions",
         "sentence-structure"
       ],
-      "explanation": "En español, las preguntas directas empiezan con ¿ y terminan con ?.",
+      "explanation": {
+        "es": "En español, las preguntas directas empiezan con ¿ y terminan con ?.",
+        "bg": "В испанския език пряката въпросителна форма започва с ¿ и завършва с ?."
+      },
       "rules": [
         "El signo inicial se escribe antes de la primera palabra de la pregunta."
       ],

@@ -5,7 +5,9 @@ title:
   es: El verbo ser para identificarse
   bg: Глаголът ser при представяне
 categories: [verbs, sentence-structure]
-explanation: Se usa ser para decir quién es una persona o cuál es su nombre.
+explanation:
+  es: Se usa ser para decir quién es una persona o cuál es su nombre.
+  bg: Глаголът ser се използва, за да кажем коя е дадена личност или как се казва.
 rules:
   - El pronombre sujeto puede omitirse porque la forma verbal identifica a la persona.
 examples:

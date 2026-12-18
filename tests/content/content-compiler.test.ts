@@ -137,8 +137,9 @@ test('starter corpus is authentic, linked, and compiles into curriculum, exercis
   assert.match(salutations.markdown, /buenos días/u);
   const introductions = parseYamlContent(await readFile(path.join(project, 'content/curriculum/presentarse.yaml'), 'utf8'), 'content/curriculum/presentarse.yaml') as { markdown: string };
   assert.match(introductions.markdown, /¿Cómo te llamas\?/u);
-  const grammar = parseYamlContent(await readFile(path.join(project, 'content/grammar/signos-de-interrogacion.yaml'), 'utf8'), 'content/grammar/signos-de-interrogacion.yaml') as { explanation: string; categories: string[] };
-  assert.match(grammar.explanation, /¿ y terminan con \?/u);
+  const grammar = parseYamlContent(await readFile(path.join(project, 'content/grammar/signos-de-interrogacion.yaml'), 'utf8'), 'content/grammar/signos-de-interrogacion.yaml') as { explanation: { es: string; bg: string }; categories: string[] };
+  assert.match(grammar.explanation.es, /¿ y terminan con \?/u);
+  assert.match(grammar.explanation.bg, /В испанския език/u);
   assert.ok(grammar.categories.includes('questions'));
 });
 
