@@ -1,0 +1,66 @@
+# Repository audit for master plan v2.11
+
+**Audit date:** 2026-12-19
+**Scope:** Current repository evidence for Project Bootstrap and Stages 1–4, plus work required by the v2.11 pre-Stage 5 correction phase.
+**Method:** Read-only inspection of committed documentation, OpenSpec records, source, generated public content, route configuration, and Git history. No tests or builds were run as part of this audit.
+
+## Summary
+
+Stages 1–3 have substantial implementation and recorded verification. Stage 4's feature code and report are present, but its OpenSpec task ledger leaves the final typecheck, application tests, and production build unchecked. Therefore Stage 4 is **implemented in scope but not fully verified/closed** by repository evidence.
+
+The v2.11 corrections have not started. The app still has six learning/navigation links (courses, dictionary, grammar, flashcards, exercises, tests), separate grammar and exercise routes, and runtime JSON loading from `/data/`. The build compiler emits JSON manifests, entities, and partitions, and Cloudflare's published static tree contains these files. Existing public prerender routes are generated for lessons, dictionary entries, and grammar topics, but the page components load their content from JSON at runtime.
+
+## Stage status
+
+| Stage | Repository evidence | Audit status |
+|---|---|---|
+| Project Bootstrap / Phase 0 | `docs/development/phase-0-report.md` records reproducible install, app startup, test command, and production build. | **Reported complete.** Historical report; not rerun in this audit. |
+| Stage 1 — Foundation | `docs/development/stage-1-report.md`, archived OpenSpec change and capability specs, CI/configuration, content compiler, Firebase rules/emulator setup, static-delivery configuration. Report records local checks and explicitly identifies Java and external-service verification limits. | **Implemented and reported locally verified, with external checks blocked/deferred.** |
+| Stage 2 — Content foundation | Content source exists under `content/`; compiler/schema implementation and content tests exist. No standalone Stage 2 report or Stage 2 OpenSpec change was found in the inspected repository. Stage 1 and Stage 3 reports also describe the content foundation. | **Work evidenced; stage-specific acceptance/closure record missing.** |
+| Stage 3 — Learning interface | `docs/development/stage-3-report.md` records 6 files/15 tests and a build with 11 prerendered routes. Routes/features, localization, search, SEO and content loader are present. | **Reported complete under the prior runtime-JSON architecture.** v2.11 supersedes key UX/content-delivery decisions. |
+| Stage 4 — Exercises and flashcards | `docs/development/stage-4-report.md`, source under `features/exercises`, `features/flashcards`, scheduler/codec, benchmark script, and OpenSpec change/tasks exist. Report records development build and benchmark, but says tests were not run and typecheck is blocked by TS4111 compiler errors. OpenSpec leaves typecheck, tests, and production build unchecked. | **Feature implementation present; acceptance gate incomplete. Do not mark Stage 4 fully closed yet.** |
+| Stage 5 — Persistence/synchronization | v2.11 places IndexedDB migration and sync work in Stage 5; current flashcards use localStorage. Stage 1 report says production authentication/synchronization is not implemented. | **Not started / deferred.** |
+
+## Stage 4 detail
+
+Implemented evidence:
+
+- Exercises load authored entries and use deterministic normalized exact matching for scalar and ordered-array answers with authored explanations.
+- Flashcards reveal vocabulary, accept review grades, schedule due dates, and store packed review tuples in localStorage.
+- Scheduler and tuple codec have dedicated modules; a synthetic benchmark script and scope notes are present.
+
+Known limits recorded in the Stage 4 report:
+
+- Exercise UI is a text-response flow; choice, matching, ordering, and media-specific controls are absent.
+- Local storage is a temporary Stage 4 bridge; IndexedDB migration and cloud sync are deferred to Stage 5.
+- No application test result is recorded for Stage 4; typecheck is blocked by existing compiler TS4111 errors; production build remains unchecked in the OpenSpec task list.
+
+**Conclusion:** If “completed Stage 4” means the scoped feature code is in place, yes. If it means acceptance and verification are complete, no: the ledger explicitly leaves those checks open. Resolve the compiler type errors, run the pending checks, and update the Stage 4 report/task status before treating the stage as closed. Specialized controls remain a documented limitation rather than an unmet Stage 4 requirement in its current proposal.
+
+## v2.11 correction audit
+
+| v2.11 requirement | Current evidence | Status |
+|---|---|---|
+| Exactly three primary learning destinations: Уроци, Речник, Флашкарти | `src/app/app.html` still links to courses, dictionary, grammar, flashcards, exercises, and tests. | **Not implemented.** |
+| Grammar integrated into lesson flow | Separate `/grammar` and `/grammar/:topicId` routes/components remain. Lesson component renders lesson blocks and does not visibly compose grammar topics. | **Not implemented.** |
+| Exercises/tests reachable from lesson context | Exercises have standalone routes; tests are standalone placeholder routes. The lesson component has no visible exercise/test integration. | **Not implemented.** |
+| Secondary settings/profile area | Settings, dashboard and progress routes exist; inspect/update the shell as part of navigation correction. | **Partial foundation; required compact secondary access not evidenced.** |
+| Build-time content compilation and static HTML delivery without runtime content JSON requests | `content-loader.ts` uses Angular `HttpClient` for manifest, curriculum, vocabulary, grammar, exercise and lesson JSON. Compiler emits `public/data/*.json`; course/lesson/dictionary/grammar features call the loader. | **Not implemented.** |
+| Published learning pages prerendered | `app.routes.server.ts` prerenders public route families and compiler-generated routes include current lessons, dictionary entries and grammar. | **Partially implemented.** Prerendering exists, but content is populated via runtime JSON and route set must be reconciled with v2.11. |
+| Lazy dictionary search index as JS module | Search abstraction exists; current dictionary content is loaded from JSON catalog. No generated lazy JS index was found. | **Not implemented / needs design and measurement.** |
+| Update docs, tests, OpenSpec, artifact checks and performance measurements | Current docs/specs/build invariants codify JSON artifacts and old route families (for example `content-authoring.md`, `architecture.md`, `verify-build.mjs`, loader tests). | **Not implemented.** |
+
+## Remaining work, in order
+
+1. **Close Stage 4 verification:** fix the reported TS4111 errors in the content compiler, then run typecheck, application tests, and production build; record exact commands/results and close the OpenSpec tasks only when they pass. Keep the synthetic benchmark claim bounded to its documented scope.
+2. **Create a v2.11 OpenSpec change:** specify the navigation/lesson-flow and prerendered-content migration, with route and artifact acceptance criteria. The current Stage 4 OpenSpec change does not cover these changes.
+3. **Implement the three-destination shell:** make Lessons encompass course/module selection; keep Dictionary and Flashcards as the other primary destinations; place settings/account/progress in a compact secondary area.
+4. **Integrate lesson content:** attach grammar and exercise/test references to lesson flow, retaining canonical authored sources and safe compatibility routing only where needed.
+5. **Replace runtime JSON learning-content loading:** compile route-scoped content for prerendering; generate static pages for published lessons and directly addressable dictionary entries; provide a compact lazy JavaScript dictionary search index; remove JSON content loader use from browser routes. Preserve Firebase service traffic and personal data behavior as v2.11 specifies.
+6. **Migrate documentation and build verification:** update OpenSpec specs, content authoring and architecture docs, route/redirect rules, generated-artifact assertions, and tests so they enforce the new architecture rather than requiring old JSON outputs.
+7. **Measure and verify the correction:** after implementation, run relevant tests/build and inspect generated output/network behavior, route coverage/404 handling, dictionary lazy loading, flashcards, local user state, compressed sizes and bundle budgets. Production Cloudflare/Firebase behavior remains a separate external verification item unless credentials/access are available.
+8. **Only then consider Stage 5:** the v2.11 plan requires a separate explicit approval after the correction report.
+
+## Current working-tree note
+
+At audit time, the working tree contained the untracked v2.11 plan and deletion of `MASTER_IMPLEMENTATION_PLAN_v2.9.md`. The deleted file's document title says v2.10, despite its filename. This audit accompanies that plan replacement; no source implementation or user data was changed for this audit.
