@@ -15,7 +15,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"docs/**/*.md\" \"openspec/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.{json,yml,yaml}\" README.md",
     "typecheck": "tsc --noEmit -p tsconfig.tools.json && ng build --configuration development",
     "content:validate": "tsx scripts/content-compilation/compiler.ts --check",
-    "content:compile": "tsx scripts/content-compilation/compiler.ts"
+    "content:compile": "tsx scripts/content-compilation/compiler.ts",
+    "benchmark:flashcards": "tsx scripts/benchmark-flashcards.ts"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

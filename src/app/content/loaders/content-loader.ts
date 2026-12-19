@@ -5,8 +5,8 @@ import {
   ContentManifest,
   ContentPartition,
   ContentEntry,
-  CourseCatalog, GrammarCatalog, VocabularyCatalog,
-  courseCatalogSchema, grammarCatalogSchema, vocabularyCatalogSchema,
+  CourseCatalog, ExerciseCatalog, GrammarCatalog, VocabularyCatalog,
+  courseCatalogSchema, exerciseCatalogSchema, grammarCatalogSchema, vocabularyCatalogSchema,
   contentIdSchema,
   contentManifestSchema,
   contentPartitionSchema,
@@ -37,11 +37,12 @@ export class ContentLoader {
   private readonly http = inject(HttpClient);
   private manifestRequest?: Observable<ContentManifest>;
   private readonly partitionRequests = new Map<string, Observable<ContentPartition>>();
-  private readonly catalogRequests = new Map<string, Observable<CourseCatalog | VocabularyCatalog | GrammarCatalog>>();
+  private readonly catalogRequests = new Map<string, Observable<CourseCatalog | ExerciseCatalog | VocabularyCatalog | GrammarCatalog>>();
 
   loadCourses(): Observable<CourseCatalog> { return this.loadCatalog('/data/curriculum/curriculum-course.json', courseCatalogSchema) as Observable<CourseCatalog>; }
   loadVocabulary(): Observable<VocabularyCatalog> { return this.loadCatalog('/data/entities/vocabulary.json', vocabularyCatalogSchema) as Observable<VocabularyCatalog>; }
   loadGrammar(): Observable<GrammarCatalog> { return this.loadCatalog('/data/entities/grammar.json', grammarCatalogSchema) as Observable<GrammarCatalog>; }
+  loadExercises(): Observable<ExerciseCatalog> { return this.loadCatalog('/data/entities/exercise.json', exerciseCatalogSchema) as Observable<ExerciseCatalog>; }
 
   loadLessonEntries(): Observable<ContentEntry[]> {
     return this.loadManifest().pipe(switchMap(manifest => {
@@ -61,7 +62,7 @@ export class ContentLoader {
         catchError((error: unknown) => { this.catalogRequests.delete(path); return throwError(() => this.toLoadError(error)); }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
-      this.catalogRequests.set(path, request as Observable<CourseCatalog | VocabularyCatalog | GrammarCatalog>);
+      this.catalogRequests.set(path, request as Observable<CourseCatalog | ExerciseCatalog | VocabularyCatalog | GrammarCatalog>);
     }
     return request;
   }

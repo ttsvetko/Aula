@@ -55,27 +55,15 @@ export const routes: Routes = [
   },
   {
     path: 'flashcards',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.flashcards.title', descriptionKey: 'page.flashcards.description' },
+    loadComponent: () => import('./features/flashcards/flashcards').then(module => module.FlashcardsPage),
   },
   {
     path: 'exercises',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.exercises.title', descriptionKey: 'page.exercises.description' },
+    loadComponent: () => import('./features/exercises/exercises').then(module => module.ExercisesPage),
   },
   {
     path: 'exercises/:exerciseId',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.exercises.title', descriptionKey: 'page.exercises.description' },
+    loadComponent: () => import('./features/exercises/exercises').then(module => module.ExercisesPage),
   },
   {
     path: 'tests',

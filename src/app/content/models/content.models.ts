@@ -262,9 +262,13 @@ export const vocabularyCatalogSchema = z
 export const grammarCatalogSchema = z
   .object({ schemaVersion: z.literal(1), entries: z.array(grammarEntrySchema) })
   .strict();
+export const exerciseCatalogSchema = z
+  .object({ schemaVersion: z.literal(1), entries: z.array(exerciseEntrySchema) })
+  .strict();
 export type CourseCatalog = z.infer<typeof courseCatalogSchema>;
 export type VocabularyCatalog = z.infer<typeof vocabularyCatalogSchema>;
 export type GrammarCatalog = z.infer<typeof grammarCatalogSchema>;
+export type ExerciseCatalog = z.infer<typeof exerciseCatalogSchema>;
 
 export type ContentManifest = z.infer<typeof contentManifestSchema>;
 export type ContentPartition = z.infer<typeof contentPartitionSchema>;
