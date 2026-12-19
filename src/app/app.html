@@ -5,33 +5,33 @@
     <span>{{ locale.text('app.name') }}</span>
   </a>
   <nav class="primary-nav" [attr.aria-label]="locale.text('a11y.primaryNavigation')">
-    <a matButton routerLink="/">{{ locale.text('nav.home') }}</a>
     <a matButton routerLink="/courses">{{ locale.text('nav.courses') }}</a>
     <a matButton routerLink="/dictionary">{{ locale.text('nav.dictionary') }}</a>
-    <a matButton routerLink="/grammar">{{ locale.text('nav.grammar') }}</a>
-    <a matButton routerLink="/dashboard">{{ locale.text('nav.dashboard') }}</a>
-    <a matButton routerLink="/progress">{{ locale.text('nav.progress') }}</a>
-    <a matButton routerLink="/settings">{{ locale.text('nav.settings') }}</a>
     <a matButton routerLink="/flashcards">{{ locale.text('nav.flashcards') }}</a>
-    <a matButton routerLink="/exercises">{{ locale.text('nav.exercises') }}</a>
-    <a matButton routerLink="/tests">{{ locale.text('nav.tests') }}</a>
   </nav>
-  <div class="preferences">
-    <label>
-      <span>{{ locale.text('settings.interfaceLanguage') }}</span>
-      <select [value]="locale.language()" (change)="onLanguageChange($event)">
-        <option value="bg">Български</option>
-        <option value="es">Español</option>
-      </select>
-    </label>
-    <label>
-      <span>{{ locale.text('settings.contentMode') }}</span>
-      <select [value]="locale.contentMode()" (change)="onContentModeChange($event)">
-        <option value="es-only">{{ locale.text('settings.spanishOnly') }}</option>
-        <option value="es-bg">{{ locale.text('settings.bilingual') }}</option>
-      </select>
-    </label>
-  </div>
+  <details class="secondary-menu">
+    <summary>{{ locale.text('nav.settings') }}</summary>
+    <div class="preferences">
+      <label>
+        <span>{{ locale.text('settings.interfaceLanguage') }}</span>
+        <select [value]="locale.language()" (change)="onLanguageChange($event)">
+          <option value="bg">Български</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+      <label>
+        <span>{{ locale.text('settings.contentMode') }}</span>
+        <select [value]="locale.contentMode()" (change)="onContentModeChange($event)">
+          <option value="es-only">{{ locale.text('settings.spanishOnly') }}</option>
+          <option value="es-bg">{{ locale.text('settings.bilingual') }}</option>
+        </select>
+      </label>
+    </div>
+    <nav class="secondary-links" [attr.aria-label]="locale.text('nav.settings')">
+      <a routerLink="/settings">{{ locale.text('nav.settings') }}</a>
+      <a routerLink="/progress">{{ locale.text('nav.progress') }}</a>
+    </nav>
+  </details>
 </header>
 <main id="main-content"><router-outlet /></main>
 <footer class="site-footer">

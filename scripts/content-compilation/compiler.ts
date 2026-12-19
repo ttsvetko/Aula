@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format as formatPrettier } from 'prettier';
 import { isAlias, isScalar, LineCounter, parseDocument, visit } from 'yaml';
 import { unified } from 'unified';
 import remarkDirective from 'remark-directive';
@@ -30,11 +30,25 @@ const sourceEntrySchema = z
     references: z.array(contentIdSchema).default([]),
   })
   .strict();
-const curriculumCourseSchema = z.object({
-  id: contentIdSchema, kind: z.literal('curriculum-course'), level: z.enum(['A1','A2','B1','B2','C1','C2']),
-  title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
-  modules: z.array(z.object({ id: contentIdSchema, title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(), lessons: z.array(contentIdSchema).min(1) }).strict()).min(1),
-}).strict();
+const curriculumCourseSchema = z
+  .object({
+    id: contentIdSchema,
+    kind: z.literal('curriculum-course'),
+    level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']),
+    title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
+    modules: z
+      .array(
+        z
+          .object({
+            id: contentIdSchema,
+            title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
+            lessons: z.array(contentIdSchema).min(1),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
 
 const exampleFieldsSchema = z.object({ es: z.string().min(1), bg: z.string().optional() }).strict();
 const referenceFieldsSchema = z.object({ id: contentIdSchema }).strict();
@@ -495,14 +509,6 @@ async function yamlFiles(root: string): Promise<string[]> {
   return files;
 }
 
-function stableJson(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`;
-}
-
-function hash(value: string): string {
-  return createHash('sha256').update(value, 'utf8').digest('hex');
-}
-
 export async function compileContentTree(
   sourceRoot: string,
   publicRoot: string,
@@ -523,12 +529,29 @@ export async function compileContentTree(
     const relativePath = path.relative(process.cwd(), file).split(path.sep).join('/');
     const source = await readFile(file, 'utf8');
     const parsed = parseYamlContent(source, relativePath);
-    const kind = typeof parsed === 'object' && parsed !== null && 'kind' in parsed ? parsed.kind : undefined;
-    const specialized = ({ vocabulary: vocabularyEntrySchema, grammar: grammarEntrySchema, exercise: exerciseEntrySchema, test: testEntrySchema, media: mediaEntrySchema, h5p: h5pEntrySchema, 'curriculum-course': curriculumCourseSchema } as const);
+    const kind =
+      typeof parsed === 'object' && parsed !== null && 'kind' in parsed ? parsed.kind : undefined;
+    const specialized = {
+      vocabulary: vocabularyEntrySchema,
+      grammar: grammarEntrySchema,
+      exercise: exerciseEntrySchema,
+      test: testEntrySchema,
+      media: mediaEntrySchema,
+      h5p: h5pEntrySchema,
+      'curriculum-course': curriculumCourseSchema,
+    } as const;
     if (typeof kind === 'string' && kind in specialized) {
       const schema = specialized[kind as keyof typeof specialized];
       const result = schema.safeParse(parsed);
-      if (!result.success) fail(relativePath, result.error.issues[0].message, undefined, typeof (parsed as {id?: unknown}).id === 'string' ? (parsed as {id:string}).id : undefined);
+      if (!result.success)
+        fail(
+          relativePath,
+          result.error.issues[0].message,
+          undefined,
+          typeof (parsed as { id?: unknown }).id === 'string'
+            ? (parsed as { id: string }).id
+            : undefined,
+        );
       auxiliary.push({ value: result.data as Record<string, unknown>, file: relativePath });
       continue;
     }
@@ -545,120 +568,158 @@ export async function compileContentTree(
     entries.push(entry);
   }
 
-  const allIds = new Set([...entries.map((entry) => entry.id), ...auxiliary.map(({value}) => value.id as string)]);
-  const collectBlockReferences = (blocks: ContentBlock[]): string[] => blocks.flatMap((block) => {
-    if (block.type === 'vocabulary' || block.type === 'grammar') return [block.id];
-    if (block.type === 'bg' || block.type === 'note' || block.type === 'warning' || block.type === 'quote') return collectBlockReferences(block.type === 'bg' ? block.content : block.type === 'quote' ? block.children : block.content);
-    if (block.type === 'list') return block.items.flatMap(collectBlockReferences);
-    return [];
-  });
+  const allIds = new Set([
+    ...entries.map((entry) => entry.id),
+    ...auxiliary.map(({ value }) => value['id'] as string),
+  ]);
+  const collectBlockReferences = (blocks: ContentBlock[]): string[] =>
+    blocks.flatMap((block) => {
+      if (block.type === 'vocabulary' || block.type === 'grammar') return [block.id];
+      if (
+        block.type === 'bg' ||
+        block.type === 'note' ||
+        block.type === 'warning' ||
+        block.type === 'quote'
+      )
+        return collectBlockReferences(
+          block.type === 'bg'
+            ? block.content
+            : block.type === 'quote'
+              ? block.children
+              : block.content,
+        );
+      if (block.type === 'list') return block.items.flatMap(collectBlockReferences);
+      return [];
+    });
   for (const entry of entries) {
     const sourceFile = ids.get(entry.id) ?? 'content';
     const referenced = [...entry.references, ...collectBlockReferences(entry.blocks)];
-    for (const reference of referenced) if (!allIds.has(reference)) fail(sourceFile, `reference ${reference} does not resolve`, undefined, entry.id);
+    for (const reference of referenced)
+      if (!allIds.has(reference))
+        fail(sourceFile, `reference ${reference} does not resolve`, undefined, entry.id);
   }
   const auxIds = new Set<string>();
   for (const { value, file } of auxiliary) {
-    const id = value.id as string;
+    const id = value['id'] as string;
     if (ids.has(id) || auxIds.has(id)) fail(file, `duplicate content ID ${id}`, undefined, id);
     auxIds.add(id);
     const refs = [
-      ...(Array.isArray(value.references) ? value.references : []),
-      ...(Array.isArray(value.related) ? value.related : []),
-      ...(Array.isArray(value.exerciseIds) ? value.exerciseIds : []),
-      ...(Array.isArray(value.modules) ? value.modules.flatMap((module) => (module as {lessons?: unknown[]}).lessons ?? []) : []),
-      ...(typeof value.audioRef === 'string' ? [value.audioRef] : []),
+      ...(Array.isArray(value['references']) ? value['references'] : []),
+      ...(Array.isArray(value['related']) ? value['related'] : []),
+      ...(Array.isArray(value['exerciseIds']) ? value['exerciseIds'] : []),
+      ...(Array.isArray(value['lessonIds']) ? value['lessonIds'] : []),
+      ...(Array.isArray(value['modules'])
+        ? value['modules'].flatMap((module) => (module as { lessons?: unknown[] }).lessons ?? [])
+        : []),
+      ...(typeof value['audioRef'] === 'string' ? [value['audioRef']] : []),
     ];
-    for (const reference of refs) if (typeof reference === 'string' && !allIds.has(reference)) fail(file, `reference ${reference} does not resolve`, undefined, id);
+    for (const reference of refs)
+      if (typeof reference === 'string' && !allIds.has(reference))
+        fail(file, `reference ${reference} does not resolve`, undefined, id);
   }
-
-  const groups = new Map<string, typeof entries>();
-  for (const entry of entries) {
-    const partitionId = `${entry.kind}${entry.level ? `-${entry.level.toLowerCase()}` : ''}`;
-    const group = groups.get(partitionId) ?? [];
-    group.push(entry);
-    groups.set(partitionId, group);
-  }
-
-  const partitions = [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'en'))
-    .map(([id, group]) => {
-      const partitionEntries = group
-        .map(({ references: _references, ...entry }) => entry)
-        .sort((a, b) => a.id.localeCompare(b.id, 'en'));
-      const contentVersion = hash(stableJson(partitionEntries));
-      return {
-        id,
-        path: `/data/partitions/${id}.json`,
-        contentVersion,
-        json: stableJson({ schemaVersion: 1, contentVersion, id, entries: partitionEntries }),
-      };
-    });
-  const manifestVersion = hash(
-    stableJson(partitions.map(({ json: _json, ...partition }) => partition)),
-  );
-  const manifest = {
-    schemaVersion: 1,
-    contentVersion: manifestVersion,
-    partitions: partitions.map(({ json: _json, ...partition }) => partition),
-  };
 
   if (!writeOutput) return;
 
-  const dataRoot = path.join(publicRoot, 'data');
-  const partitionRoot = path.join(dataRoot, 'partitions');
-  await mkdir(partitionRoot, { recursive: true });
-  for (const boundary of ['entities', 'h5p', 'curriculum', 'media']) await mkdir(path.join(dataRoot, boundary), { recursive: true });
-  for (const entry of await readdir(partitionRoot))
-    await rm(path.join(partitionRoot, entry), { recursive: true, force: true });
-  await writeFile(path.join(dataRoot, 'manifest.json'), stableJson(manifest), 'utf8');
-  for (const partition of partitions) {
-    await writeFile(path.join(partitionRoot, `${partition.id}.json`), partition.json, 'utf8');
+  const generatedContentRoot = path.join(path.dirname(sourceRoot), 'src/app/generated/content');
+  await mkdir(generatedContentRoot, { recursive: true });
+  const writeContentModule = async (name: string, value: unknown): Promise<void> => {
+    const source = `// Generated from validated content. Do not edit.\nexport const content = ${JSON.stringify(value, null, 2)} as const;\n`;
+    await writeFile(
+      path.join(generatedContentRoot, `${name}.ts`),
+      await formatPrettier(source, { parser: 'typescript' }),
+      'utf8',
+    );
+  };
+  await writeContentModule(
+    'lessons',
+    entries.filter((entry) => entry.kind === 'lesson'),
+  );
+  for (const [moduleName, kind] of [
+    ['courses', 'curriculum-course'],
+    ['vocabulary', 'vocabulary'],
+    ['grammar', 'grammar'],
+    ['exercises', 'exercise'],
+    ['tests', 'test'],
+  ] as const) {
+    await writeContentModule(
+      moduleName,
+      auxiliary.filter(({ value }) => value['kind'] === kind).map(({ value }) => value),
+    );
   }
-  const auxiliaryByKind = new Map<string, Record<string, unknown>[]>();
-  for (const { value } of auxiliary) {
-    const group = auxiliaryByKind.get(value.kind as string) ?? [];
-    group.push(value); auxiliaryByKind.set(value.kind as string, group);
-  }
-  for (const [kind, values] of auxiliaryByKind) {
-    values.sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
-    const folder = kind === 'media' ? 'media' : kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : 'entities';
-    await mkdir(path.join(dataRoot, folder), { recursive: true });
-    await writeFile(path.join(dataRoot, folder, `${kind}.json`), stableJson({ schemaVersion: 1, entries: values }), 'utf8');
-  }
-  for (const folder of ['entities', 'h5p', 'curriculum']) {
-    const target = path.join(dataRoot, folder);
-    const expected = new Set([...auxiliaryByKind.keys()].filter((kind) => (kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : !['media'].includes(kind) ? 'entities' : '') === folder).map((kind) => `${kind}.json`));
-    for (const item of await readdir(target)) if (!expected.has(item)) await rm(path.join(target, item), { recursive: true, force: true });
-  }
-  if (!auxiliaryByKind.has('media')) await rm(path.join(dataRoot, 'media', 'media.json'), { force: true });
-  for (const boundary of ['media', 'h5p', 'curriculum']) await mkdir(path.join(dataRoot, boundary), { recursive: true });
-  const courses = auxiliary.filter(({ value }) => value.kind === 'curriculum-course').map(({ value }) => `/courses/${String(value.level).toLowerCase()}`);
+  const vocabulary = auxiliary
+    .filter(({ value }) => value['kind'] === 'vocabulary')
+    .map(({ value }) => ({
+      id: value['id'],
+      text: [
+        value['term'],
+        value['translation'],
+        ...(Array.isArray(value['examples'])
+          ? value['examples'].flatMap((example) =>
+              typeof example === 'object' && example !== null && 'es' in example
+                ? [(example as { es: string })['es']]
+                : [],
+            )
+          : []),
+      ].join(' '),
+    }));
+  await writeContentModule('dictionary-search', vocabulary);
+
+  const courses = auxiliary
+    .filter(({ value }) => value['kind'] === 'curriculum-course')
+    .map(({ value }) => `/courses/${String(value['level']).toLowerCase()}`);
   const publicEntries = [
     ...entries.filter((entry) => entry.kind === 'lesson').map((entry) => `/lessons/${entry.id}`),
-    ...auxiliary.filter(({ value }) => value.kind === 'vocabulary').map(({ value }) => `/dictionary/${String(value.id)}`),
-    ...auxiliary.filter(({ value }) => value.kind === 'grammar').map(({ value }) => `/grammar/${String(value.id)}`),
+    ...auxiliary
+      .filter(({ value }) => value['kind'] === 'vocabulary')
+      .map(({ value }) => `/dictionary/${String(value['id'])}`),
   ];
-  const prerenderRoutes = [...new Set([...courses, ...publicEntries])].sort((a, b) => a.localeCompare(b, 'en'));
-  await writeFile(path.join(dataRoot, 'prerender-routes.json'), stableJson(prerenderRoutes), 'utf8');
+  const prerenderRoutes = [...new Set([...courses, ...publicEntries])].sort((a, b) =>
+    a.localeCompare(b, 'en'),
+  );
   const projectRoot = path.dirname(sourceRoot);
   await mkdir(path.join(projectRoot, 'src/app/generated'), { recursive: true });
   const siteOrigin = process.env['PUBLIC_SITE_ORIGIN'] ?? 'https://hola-espanol.pages.dev';
-  await writeFile(path.join(projectRoot, 'src/app/generated/public-routes.ts'), `// Generated from the published content manifest. Do not edit.\nexport const publishedPublicRoutes = ${JSON.stringify(prerenderRoutes)} as const;\nexport const publicSiteOrigin = ${JSON.stringify(siteOrigin)};\n`, 'utf8');
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/courses', '/dictionary', '/grammar', ...prerenderRoutes].map(route => `  <url><loc>${siteOrigin}${route}</loc></url>`).join('\n')}\n</urlset>\n`;
+  await mkdir(publicRoot, { recursive: true });
+  const routeSource = `// Generated from the published content manifest. Do not edit.\nexport const publishedPublicRoutes = ${JSON.stringify(prerenderRoutes, null, 2)} as const;\nexport const publicSiteOrigin = ${JSON.stringify(siteOrigin)};\n`;
+  await writeFile(
+    path.join(projectRoot, 'src/app/generated/public-routes.ts'),
+    await formatPrettier(routeSource, { parser: 'typescript' }),
+    'utf8',
+  );
+  const redirects = [
+    '# Client-only route families: exact base paths and nested paths are intentional.',
+    ...['dashboard', 'progress', 'settings', 'flashcards', 'exercises', 'tests'].flatMap(
+      (route) => [`/${route} /index.csr.html 200`, `/${route}/* /index.csr.html 200`],
+    ),
+    '# Legacy grammar topic URLs resolve only when a lesson references that topic.',
+    '/grammar /courses 301',
+    ...auxiliary
+      .filter(({ value }) => value['kind'] === 'grammar')
+      .flatMap(({ value }) => {
+        const topicId = String(value['id']);
+        const lesson = entries.find(
+          (entry) =>
+            entry.kind === 'lesson' && collectBlockReferences(entry.blocks).includes(topicId),
+        );
+        return lesson ? [`/grammar/${topicId} /lessons/${lesson.id} 301`] : [];
+      }),
+  ];
+  await writeFile(path.join(publicRoot, '_redirects'), `${redirects.join('\n')}\n`, 'utf8');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/courses', '/dictionary', ...prerenderRoutes].map((route) => `  <url><loc>${siteOrigin}${route}</loc></url>`).join('\n')}\n</urlset>\n`;
   await writeFile(path.join(publicRoot, 'sitemap.xml'), sitemap, 'utf8');
-  const artifactPaths = [
-    ...partitions.map(({ path: artifactPath }) => artifactPath),
-    ...[...auxiliaryByKind.keys()].map((kind) => `/data/${kind === 'media' ? 'media' : kind === 'h5p' ? 'h5p' : kind === 'curriculum-course' ? 'curriculum' : 'entities'}/${kind}.json`),
-    '/data/prerender-routes.json',
-  ].sort((a, b) => a.localeCompare(b, 'en'));
-  const artifactDigests = await Promise.all(artifactPaths.map(async (artifactPath) => [artifactPath, hash(await readFile(path.join(publicRoot, artifactPath.slice(1)), 'utf8'))]));
-  const artifactManifest = {
-    schemaVersion: 1,
-    contentVersion: hash(stableJson(artifactDigests)),
-    artifacts: artifactPaths.map((artifactPath) => ({ path: artifactPath })),
-  };
-  await writeFile(path.join(dataRoot, 'artifacts.json'), stableJson(artifactManifest), 'utf8');
+  const generatedDataRoot = path.join(publicRoot, 'data');
+  await mkdir(path.join(generatedDataRoot, 'media'), { recursive: true });
+  for (const generatedPath of [
+    'manifest.json',
+    'artifacts.json',
+    'prerender-routes.json',
+    'partitions',
+    'entities',
+    'curriculum',
+    'h5p',
+  ]) {
+    await rm(path.join(generatedDataRoot, generatedPath), { recursive: true, force: true });
+  }
 }
 
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';

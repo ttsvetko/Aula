@@ -17,7 +17,7 @@ import { SeoService } from '../../core/seo/seo.service';
       <nav aria-label="{{ locale.text('a11y.primaryNavigation') }}">
         <a matButton routerLink="/courses">{{ locale.text('learning.continue') }}</a>
         <a matButton routerLink="/dictionary">{{ locale.text('nav.dictionary') }}</a>
-        <a matButton routerLink="/grammar">{{ locale.text('nav.grammar') }}</a>
+        <a matButton routerLink="/flashcards">{{ locale.text('nav.flashcards') }}</a>
       </nav>
     </section>
   `,
@@ -54,12 +54,22 @@ import { SeoService } from '../../core/seo/seo.service';
       font-size: 1.15rem;
       line-height: 1.7;
     }
-    nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1.5rem; }
-    a:focus-visible { outline:3px solid #8a4c00; outline-offset:3px; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block: 1.5rem;
+    }
+    a:focus-visible {
+      outline: 3px solid #8a4c00;
+      outline-offset: 3px;
+    }
   `,
 })
 export class HomePage implements OnInit {
   protected readonly locale = inject(LocaleService);
   private readonly seo = inject(SeoService);
-  ngOnInit(): void { this.seo.update(this.locale.text('app.name'), this.locale.text('home.description'), '/'); }
+  ngOnInit(): void {
+    this.seo.update(this.locale.text('app.name'), this.locale.text('home.description'), '/');
+  }
 }

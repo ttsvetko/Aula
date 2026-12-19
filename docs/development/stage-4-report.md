@@ -24,5 +24,6 @@ Tuple v1 is `[version, cardType, mastery, ease×100, intervalDays, repetitions, 
 
 - `npx ng build --configuration development` passed; 11 static routes prerendered.
 - `npm run benchmark:flashcards` measured 1,000 cards and 20 tombstones: verbose JSON 196,308 UTF-8 bytes; packed JSON 80,908 bytes; average pack 0.074 ms and unpack 0.183 ms per 1,000-card pass in this environment. This is a measured synthetic comparison, not a Firestore document capacity guarantee.
-- `npm run typecheck` is blocked by existing TS4111 errors in `scripts/content-compilation/compiler.ts` (dynamic index-signature properties accessed with dot notation). No application-level errors remained in the successful Angular build.
-- The application test suite was not run.
+- `npm run typecheck` passed after fixing TS4111 index-signature accesses in `scripts/content-compilation/compiler.ts`.
+- `npm test` passed: 7 test files, 18 tests, including flashcard reveal, review persistence, tuple restoration, and scheduling.
+- `npm run build` passed; 11 static routes prerendered and build artifact invariants passed.

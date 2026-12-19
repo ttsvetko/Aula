@@ -103,7 +103,7 @@ test('content IDs and source shape are validated before compilation', () => {
   );
 });
 
-test('content compilation rejects duplicate IDs and produces deterministic partitions', async () => {
+test('content compilation rejects duplicate IDs and produces deterministic route modules', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'hola-content-'));
   temporaryRoots.push(root);
   const source = path.join(root, 'content');
@@ -120,11 +120,11 @@ test('content compilation rejects duplicate IDs and produces deterministic parti
   ].join('\n');
   await writeFile(path.join(source, 'one.yaml'), entry, 'utf8');
   await compileContentTree(source, output);
-  const manifestPath = path.join(output, 'data', 'manifest.json');
-  const firstManifest = await readFile(manifestPath, 'utf8');
+  const generatedModule = path.join(root, 'src', 'app', 'generated', 'content', 'lessons.ts');
+  const firstModule = await readFile(generatedModule, 'utf8');
   await compileContentTree(source, output);
-  assert.equal(await readFile(manifestPath, 'utf8'), firstManifest);
-  assert.match(firstManifest, /lesson-a1/);
+  assert.equal(await readFile(generatedModule, 'utf8'), firstModule);
+  assert.match(firstModule, /hola-a1/);
 
   await writeFile(path.join(source, 'two.yaml'), entry.replace('Hola', 'Adios'), 'utf8');
   await assert.rejects(() => compileContentTree(source, output), ContentValidationError);
@@ -133,11 +133,20 @@ test('content compilation rejects duplicate IDs and produces deterministic parti
 test('starter corpus is authentic, linked, and compiles into curriculum, exercise and H5P artifacts', async () => {
   const project = process.cwd();
   await compileContentTree(path.join(project, 'content'), path.join(project, 'public'), false);
-  const salutations = parseYamlContent(await readFile(path.join(project, 'content/curriculum/saludos.yaml'), 'utf8'), 'content/curriculum/saludos.yaml') as { markdown: string };
+  const salutations = parseYamlContent(
+    await readFile(path.join(project, 'content/curriculum/saludos.yaml'), 'utf8'),
+    'content/curriculum/saludos.yaml',
+  ) as { markdown: string };
   assert.match(salutations.markdown, /buenos días/u);
-  const introductions = parseYamlContent(await readFile(path.join(project, 'content/curriculum/presentarse.yaml'), 'utf8'), 'content/curriculum/presentarse.yaml') as { markdown: string };
+  const introductions = parseYamlContent(
+    await readFile(path.join(project, 'content/curriculum/presentarse.yaml'), 'utf8'),
+    'content/curriculum/presentarse.yaml',
+  ) as { markdown: string };
   assert.match(introductions.markdown, /¿Cómo te llamas\?/u);
-  const grammar = parseYamlContent(await readFile(path.join(project, 'content/grammar/signos-de-interrogacion.yaml'), 'utf8'), 'content/grammar/signos-de-interrogacion.yaml') as { explanation: { es: string; bg: string }; categories: string[] };
+  const grammar = parseYamlContent(
+    await readFile(path.join(project, 'content/grammar/signos-de-interrogacion.yaml'), 'utf8'),
+    'content/grammar/signos-de-interrogacion.yaml',
+  ) as { explanation: { es: string; bg: string }; categories: string[] };
   assert.match(grammar.explanation.es, /¿ y terminan con \?/u);
   assert.match(grammar.explanation.bg, /В испанския език/u);
   assert.ok(grammar.categories.includes('questions'));
@@ -148,6 +157,13 @@ test('cross-entity references fail with content ID and source path', async () =>
   temporaryRoots.push(root);
   const source = path.join(root, 'content');
   await mkdir(source, { recursive: true });
-  await writeFile(path.join(source, 'lesson.yaml'), 'id: lesson-a\nkind: lesson\nlevel: A1\ntitle:\n  es: Hola\nreferences: [missing-entry]\nmarkdown: Hola.\n', 'utf8');
-  await assert.rejects(() => compileContentTree(source, path.join(root, 'public'), false), /lesson\.yaml:1:1 \[lesson-a\].*missing-entry/u);
+  await writeFile(
+    path.join(source, 'lesson.yaml'),
+    'id: lesson-a\nkind: lesson\nlevel: A1\ntitle:\n  es: Hola\nreferences: [missing-entry]\nmarkdown: Hola.\n',
+    'utf8',
+  );
+  await assert.rejects(
+    () => compileContentTree(source, path.join(root, 'public'), false),
+    /lesson\.yaml:1:1 \[lesson-a\].*missing-entry/u,
+  );
 });

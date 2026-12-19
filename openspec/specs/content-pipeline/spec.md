@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Defines the validated authoring format, deterministic content compilation, typed runtime content, and safe lazy loading of published partitions.
+Defines the validated authoring format, deterministic content compilation, generated JavaScript modules for prerendering, and safe static delivery of published learning content.
 
 ## Requirements
 
 ### Requirement: Deterministic validated content compilation
 
-The content compiler MUST parse YAML using YAML 1.2 behavior, reject duplicate mapping keys and duplicate content IDs, validate explicit schemas and references, and produce deterministic JSON. Content IDs and references MUST match `^[a-z0-9-]+$`.
+The content compiler MUST parse YAML using YAML 1.2 behavior, reject duplicate mapping keys and duplicate content IDs, validate explicit schemas and references, and produce deterministic route-scoped JavaScript modules. Content IDs and references MUST match `^[a-z0-9-]+$`.
 
 #### Scenario: Duplicate YAML key
 
@@ -22,7 +22,7 @@ The content compiler MUST parse YAML using YAML 1.2 behavior, reject duplicate m
 
 ### Requirement: Safe AST-based Markdown compilation
 
-Markdown MUST be parsed into an AST. Unknown or invalid custom directives, forbidden nesting, raw HTML, unsafe URLs, and unsupported embedded resources MUST fail compilation. The compiler MUST output typed JSON-safe blocks rather than executable HTML.
+Markdown MUST be parsed into an AST. Unknown or invalid custom directives, forbidden nesting, raw HTML, unsafe URLs, and unsupported embedded resources MUST fail compilation. The compiler MUST output typed content blocks rather than executable HTML.
 
 #### Scenario: Malicious markup
 
@@ -34,16 +34,29 @@ Markdown MUST be parsed into an AST. Unknown or invalid custom directives, forbi
 - **WHEN** a content renderer receives Bulgarian blocks or fields in Spanish-only mode
 - **THEN** it omits Bulgarian text recursively while retaining Spanish text
 
-### Requirement: Lazy runtime partition loading
+### Requirement: Build-time content modules and prerendered pages
 
-Generated public content MUST be served from `public/data/` and requested by manifest/partition through a lazy runtime boundary. The runtime loader MUST check HTTP success, JSON content type, schema/version, and response shape. Authoring parsers and compiler dependencies MUST NOT enter browser bundles.
+The content compiler MUST validate authored YAML and generate route-scoped JavaScript modules usable by Angular prerendering. Every published lesson and directly addressable dictionary entry MUST render its complete public content into a static HTML page. The production deployment MUST NOT publish JSON manifests or JSON files containing learning content.
 
-#### Scenario: Load a content partition
+#### Scenario: Build public content
 
-- **WHEN** a feature requests a valid content partition
-- **THEN** the loader fetches only that partition and returns data only after response and schema validation
+- **WHEN** a production build compiles valid published content
+- **THEN** it generates static lesson and dictionary pages with authored content and no learning-content JSON artifacts
 
-#### Scenario: Missing or stale partition
+### Requirement: No runtime JSON learning-content requests
 
-- **WHEN** a partition is missing or has an unsupported schema/content version
-- **THEN** the loader returns a typed recoverable error and does not cache invalid data
+Browser code MUST NOT request JSON manifests, lessons, courses, grammar, exercises, tests, or dictionary records. This requirement MUST NOT prohibit Firebase SDK traffic or other explicitly necessary service APIs.
+
+#### Scenario: Navigate between published content routes
+
+- **WHEN** a learner navigates among prerendered learning pages
+- **THEN** the browser does not request learning-content JSON files
+
+### Requirement: Lazy JavaScript dictionary search index
+
+The build MUST generate a compact JavaScript dictionary search index that loads only when the dictionary is opened. The complete dictionary MUST NOT be included in the initial application JavaScript bundle.
+
+#### Scenario: Open a dictionary route
+
+- **WHEN** a learner opens Dictionary
+- **THEN** its JavaScript search index loads lazily and supports dictionary search

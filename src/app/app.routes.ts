@@ -7,35 +7,31 @@ export const routes: Routes = [
   },
   {
     path: 'courses',
-    loadComponent: () => import('./features/courses/courses').then(module => module.CoursesPage),
+    loadComponent: () => import('./features/courses/courses').then((module) => module.CoursesPage),
   },
   {
     path: 'courses/:courseId',
-    loadComponent: () => import('./features/courses/course-detail').then(module => module.CourseDetailPage),
+    loadComponent: () =>
+      import('./features/courses/course-detail').then((module) => module.CourseDetailPage),
   },
   {
     path: 'lessons/:lessonId',
-    loadComponent: () => import('./features/lessons/lesson').then(module => module.LessonPage),
+    loadComponent: () => import('./features/lessons/lesson').then((module) => module.LessonPage),
   },
   {
     path: 'dictionary',
-    loadComponent: () => import('./features/dictionary/dictionary').then(module => module.DictionaryPage),
+    loadComponent: () =>
+      import('./features/dictionary/dictionary').then((module) => module.DictionaryPage),
   },
   {
     path: 'dictionary/:wordId',
-    loadComponent: () => import('./features/dictionary/dictionary').then(module => module.DictionaryPage),
-  },
-  {
-    path: 'grammar',
-    loadComponent: () => import('./features/grammar/grammar').then(module => module.GrammarPage),
-  },
-  {
-    path: 'grammar/:topicId',
-    loadComponent: () => import('./features/grammar/grammar').then(module => module.GrammarPage),
+    loadComponent: () =>
+      import('./features/dictionary/dictionary').then((module) => module.DictionaryPage),
   },
   {
     path: 'dashboard',
-    loadComponent: () => import('./features/dashboard/dashboard').then(module => module.DashboardPage),
+    loadComponent: () =>
+      import('./features/dashboard/dashboard').then((module) => module.DashboardPage),
   },
   {
     path: 'progress',
@@ -55,15 +51,18 @@ export const routes: Routes = [
   },
   {
     path: 'flashcards',
-    loadComponent: () => import('./features/flashcards/flashcards').then(module => module.FlashcardsPage),
+    loadComponent: () =>
+      import('./features/flashcards/flashcards').then((module) => module.FlashcardsPage),
   },
   {
     path: 'exercises',
-    loadComponent: () => import('./features/exercises/exercises').then(module => module.ExercisesPage),
+    loadComponent: () =>
+      import('./features/exercises/exercises').then((module) => module.ExercisesPage),
   },
   {
     path: 'exercises/:exerciseId',
-    loadComponent: () => import('./features/exercises/exercises').then(module => module.ExercisesPage),
+    loadComponent: () =>
+      import('./features/exercises/exercises').then((module) => module.ExercisesPage),
   },
   {
     path: 'tests',

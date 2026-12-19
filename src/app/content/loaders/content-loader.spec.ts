@@ -1,73 +1,34 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { ContentLoadError, ContentLoader } from './content-loader';
+import { TestBed } from '@angular/core/testing';
+import { ContentLoader } from './content-loader';
 
 describe('ContentLoader', () => {
-  let http: HttpTestingController;
   let loader: ContentLoader;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
-    http = TestBed.inject(HttpTestingController);
+    TestBed.configureTestingModule({});
     loader = TestBed.inject(ContentLoader);
   });
 
-  afterEach(() => http.verify());
-
-  it('loads only the requested partition and validates its version', async () => {
-    const result = firstValueFrom(loader.loadPartition('a1-core'));
-    http.expectOne('/data/manifest.json').flush(
-      {
-        schemaVersion: 1,
-        contentVersion: 'manifest-v1',
-        partitions: [
-          { id: 'a1-core', path: '/data/a1-core.json', contentVersion: 'partition-v1' },
-          { id: 'a2-core', path: '/data/a2-core.json', contentVersion: 'unused' },
-        ],
-      },
-      { headers: { 'Content-Type': 'application/json' } },
-    );
-    http
-      .expectOne('/data/a1-core.json')
-      .flush(
-        { schemaVersion: 1, contentVersion: 'partition-v1', id: 'a1-core', entries: [] },
-        { headers: { 'Content-Type': 'application/json' } },
-      );
-
-    await expect(result).resolves.toMatchObject({ id: 'a1-core', entries: [] });
-    http.expectNone('/data/a2-core.json');
+  it('loads published lessons from a generated module', async () => {
+    const catalog = await firstValueFrom(loader.loadLessonEntries());
+    expect(catalog.map((entry) => entry.id)).toEqual(['presentarse', 'saludos']);
   });
 
-  it('rejects a partition that is stale against its manifest', async () => {
-    const result = firstValueFrom(loader.loadPartition('a1-core'));
-    http.expectOne('/data/manifest.json').flush(
-      {
-        schemaVersion: 1,
-        contentVersion: 'manifest-v1',
-        partitions: [{ id: 'a1-core', path: '/data/a1-core.json', contentVersion: 'expected' }],
-      },
-      { headers: { 'Content-Type': 'application/json' } },
-    );
-    http
-      .expectOne('/data/a1-core.json')
-      .flush(
-        { schemaVersion: 1, contentVersion: 'actual', id: 'a1-core', entries: [] },
-        { headers: { 'Content-Type': 'application/json' } },
-      );
-
-    await expect(result).rejects.toMatchObject<Partial<ContentLoadError>>({
-      code: 'stale-content',
-    });
+  it('loads the dictionary search index as a JavaScript module', async () => {
+    const index = await firstValueFrom(loader.loadDictionarySearchIndex());
+    expect(index).toEqual([
+      { id: 'hola', text: 'hola здравей Hola, Ana.' },
+      { id: 'llamarse', text: 'llamarse казвам се Me llamo Ana.' },
+    ]);
   });
 
-  it('rejects invalid IDs before making a request', async () => {
-    await expect(firstValueFrom(loader.loadPartition('../a1'))).rejects.toMatchObject({
-      code: 'invalid-id',
+  it('validates generated content against its runtime contract', async () => {
+    await expect(firstValueFrom(loader.loadVocabulary())).resolves.toMatchObject({
+      entries: [
+        { id: 'hola', term: 'hola' },
+        { id: 'llamarse', term: 'llamarse' },
+      ],
     });
-    http.expectNone('/data/manifest.json');
   });
 });

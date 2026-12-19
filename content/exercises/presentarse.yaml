@@ -8,4 +8,5 @@ instructions:
 prompt: Me ___ Ana.
 answer: llamo
 explanation: La primera persona de llamarse es me llamo.
+lessonIds: [presentarse]
 references: [llamarse, ser-identidad]

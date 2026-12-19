@@ -30,19 +30,19 @@ const redirects = (await readFile(redirectsPath, 'utf8'))
   .map((line) => line.trim())
   .filter((line) => line && !line.startsWith('#'))
   .map((line) => line.split(/\s+/u))
-  .filter((parts) => parts.length >= 3 && parts[2] === '200')
-  .map(([source, destination]) => ({ source, destination }));
+  .filter((parts) => parts.length >= 3 && ['200', '301', '302', '307', '308'].includes(parts[2]))
+  .map(([source, destination, status]) => ({ source, destination, status: Number(status) }));
 
 function rewrite(pathname) {
   for (const rule of redirects) {
     if (rule.source.endsWith('/*')) {
       const base = rule.source.slice(0, -2);
-      if (pathname.startsWith(`${base}/`)) return rule.destination;
+      if (pathname.startsWith(`${base}/`)) return rule;
     } else if (pathname === rule.source) {
-      return rule.destination;
+      return rule;
     }
   }
-  return pathname;
+  return { destination: pathname, status: 200 };
 }
 
 async function findFile(pathname) {
@@ -80,8 +80,14 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const redirectedPath = rewrite(pathname);
-  const filePath = await findFile(redirectedPath === '/' ? 'index.html' : redirectedPath);
+  const redirect = rewrite(pathname);
+  if (redirect.status !== 200) {
+    response.writeHead(redirect.status, { Location: redirect.destination }).end();
+    return;
+  }
+  const filePath = await findFile(
+    redirect.destination === '/' ? 'index.html' : redirect.destination,
+  );
   const selectedFile = filePath ?? path.join(siteRoot, '404.html');
   const status = filePath ? 200 : 404;
   response.writeHead(status, {

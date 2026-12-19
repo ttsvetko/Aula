@@ -82,6 +82,7 @@ export const exerciseEntrySchema = z
     prompt: z.string().min(1),
     answer: z.unknown(),
     explanation: z.string().min(1),
+    lessonIds: z.array(contentIdSchema).default([]),
     hints: z.array(z.string()).default([]),
     references: z.array(contentIdSchema).default([]),
   })
@@ -93,6 +94,7 @@ export const testEntrySchema = z
     level: cefrLevelSchema,
     title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
     exerciseIds: z.array(contentIdSchema).min(1),
+    lessonIds: z.array(contentIdSchema).default([]),
     passPercent: z.number().int().min(0).max(100),
   })
   .strict();
@@ -202,35 +204,11 @@ export const compiledContentEntrySchema = z
     level: cefrLevelSchema.optional(),
     title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
     blocks: z.array(contentBlockSchema),
+    references: z.array(contentIdSchema).default([]),
   })
   .strict();
 
 export const compiledContentEntriesSchema = z.array(compiledContentEntrySchema);
-
-export const contentManifestSchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    contentVersion: z.string().min(1),
-    partitions: z.array(
-      z
-        .object({
-          id: contentIdSchema,
-          path: z.string().startsWith('/data/'),
-          contentVersion: z.string().min(1),
-        })
-        .strict(),
-    ),
-  })
-  .strict();
-
-export const contentPartitionSchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    contentVersion: z.string().min(1),
-    id: contentIdSchema,
-    entries: compiledContentEntriesSchema,
-  })
-  .strict();
 
 export const courseCatalogSchema = z
   .object({
@@ -265,13 +243,14 @@ export const grammarCatalogSchema = z
 export const exerciseCatalogSchema = z
   .object({ schemaVersion: z.literal(1), entries: z.array(exerciseEntrySchema) })
   .strict();
+export const testCatalogSchema = z
+  .object({ schemaVersion: z.literal(1), entries: z.array(testEntrySchema) })
+  .strict();
 export type CourseCatalog = z.infer<typeof courseCatalogSchema>;
 export type VocabularyCatalog = z.infer<typeof vocabularyCatalogSchema>;
 export type GrammarCatalog = z.infer<typeof grammarCatalogSchema>;
 export type ExerciseCatalog = z.infer<typeof exerciseCatalogSchema>;
-
-export type ContentManifest = z.infer<typeof contentManifestSchema>;
-export type ContentPartition = z.infer<typeof contentPartitionSchema>;
+export type TestCatalog = z.infer<typeof testCatalogSchema>;
 
 export type InlineNode =
   | { type: 'text'; value: string }
@@ -308,5 +287,6 @@ export interface ContentEntry {
   level: CefrLevel;
   title: LocalizedText;
   blocks: ContentBlock[];
+  references: string[];
   captions?: LanguageCaption[];
 }

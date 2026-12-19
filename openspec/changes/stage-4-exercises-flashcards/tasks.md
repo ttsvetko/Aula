@@ -15,4 +15,4 @@
 
 - [x] Add reproducible synthetic UTF-8 size and codec timing benchmark.
 - [x] Document measured scope and deferred persistence/specialized interactions.
-- [ ] Run typecheck, application tests, and production build.
+- [x] Run typecheck, application tests, and production build; all passed on 2026-12-19 (7 test files / 18 tests; 11 prerendered routes and artifact invariants passed at Stage 4 closeout).

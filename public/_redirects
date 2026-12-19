@@ -11,3 +11,7 @@
 /exercises/* /index.csr.html 200
 /tests /index.csr.html 200
 /tests/* /index.csr.html 200
+# Legacy grammar topic URLs resolve only when a lesson references that topic.
+/grammar /courses 301
+/grammar/ser-identidad /lessons/presentarse 301
+/grammar/signos-de-interrogacion /lessons/saludos 301
