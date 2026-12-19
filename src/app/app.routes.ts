@@ -66,19 +66,11 @@ export const routes: Routes = [
   },
   {
     path: 'tests',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.tests.title', descriptionKey: 'page.tests.description' },
+    loadComponent: () => import('./features/tests/tests').then((module) => module.TestsPage),
   },
   {
     path: 'tests/:testId',
-    loadComponent: () =>
-      import('./features/placeholder/feature-placeholder').then(
-        (module) => module.FeaturePlaceholder,
-      ),
-    data: { titleKey: 'page.tests.title', descriptionKey: 'page.tests.description' },
+    loadComponent: () => import('./features/tests/tests').then((module) => module.TestsPage),
   },
   {
     path: '**',

@@ -26,6 +26,15 @@ describe('App', () => {
     expect(compiled.querySelectorAll('.preferences select').length).toBe(2);
   });
 
+  it('shows the four primary learning destinations', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const navigation = (fixture.nativeElement as HTMLElement).querySelector('.primary-nav');
+    expect(navigation?.querySelectorAll('a').length).toBe(4);
+    expect(navigation?.textContent).toContain('Тестове');
+  });
+
   it('keeps interface language and content mode as independent preferences', () => {
     const locale = TestBed.inject(LocaleService);
     locale.setLanguage('es');

@@ -92,6 +92,7 @@ export const testEntrySchema = z
     id: contentIdSchema,
     kind: z.literal('test'),
     level: cefrLevelSchema,
+    spiceLevel: z.number().int().min(1).max(5),
     title: z.object({ es: z.string().min(1), bg: z.string().optional() }).strict(),
     exerciseIds: z.array(contentIdSchema).min(1),
     lessonIds: z.array(contentIdSchema).default([]),

@@ -78,6 +78,9 @@ async function generatedContent(moduleName) {
 const lessons = await generatedContent('lessons');
 const vocabulary = await generatedContent('vocabulary');
 const dictionaryIndexPayload = await generatedContent('dictionary-search');
+const tests = await generatedContent('tests');
+for (const test of tests)
+  assert.ok(Number.isInteger(test.spiceLevel) && test.spiceLevel >= 1 && test.spiceLevel <= 5);
 for (const lesson of lessons) assert.ok(prerenderRoutes.includes(`/lessons/${lesson.id}`));
 for (const word of vocabulary) assert.ok(prerenderRoutes.includes(`/dictionary/${word.id}`));
 
@@ -86,14 +89,14 @@ assert.match(homepage, /¡Hola! Испански/iu);
 const primaryNavigation =
   homepage.match(/<nav\b[^>]*class="primary-nav"[^>]*>[\s\S]*?<\/nav>/u)?.[0] ?? '';
 assert.ok(primaryNavigation, 'primary navigation must be rendered');
-for (const route of ['/courses', '/dictionary', '/flashcards'])
+for (const route of ['/courses', '/dictionary', '/flashcards', '/tests'])
   assert.ok(primaryNavigation.includes(`href="${route}"`));
 assert.equal(
   (primaryNavigation.match(/<a\b/gu) ?? []).length,
-  3,
-  'primary navigation must contain exactly three destinations',
+  4,
+  'primary navigation must contain exactly four destinations',
 );
-for (const forbidden of ['/grammar', '/exercises', '/tests', '/settings', '/progress'])
+for (const forbidden of ['/grammar', '/exercises', '/settings', '/progress'])
   assert.ok(!primaryNavigation.includes(forbidden));
 
 const notFound = await readFile(path.join(outputRoot, '404.html'), 'utf8');

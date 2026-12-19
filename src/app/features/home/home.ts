@@ -18,6 +18,7 @@ import { SeoService } from '../../core/seo/seo.service';
         <a matButton routerLink="/courses">{{ locale.text('learning.continue') }}</a>
         <a matButton routerLink="/dictionary">{{ locale.text('nav.dictionary') }}</a>
         <a matButton routerLink="/flashcards">{{ locale.text('nav.flashcards') }}</a>
+        <a matButton routerLink="/tests">{{ locale.text('nav.tests') }}</a>
       </nav>
     </section>
   `,

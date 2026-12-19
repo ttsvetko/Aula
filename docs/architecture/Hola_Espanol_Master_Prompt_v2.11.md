@@ -87,9 +87,9 @@ Create a factual mapping of current implementation against Stages 1–4. Do not 
 
 Implement only these approved product and architecture corrections:
 
-1. Simplify the primary navigation to exactly three learning destinations: **Уроци (Lessons), Речник (Dictionary), Флашкарти (Flashcards)**.
+1. Use four primary learning destinations: **Уроци (Lessons), Речник (Dictionary), Флашкарти (Flashcards), Тестове (Tests)**. The user later approved Tests as a top-level test catalog; this supersedes the earlier three-destination limit.
 2. Integrate grammar topics into lessons. Remove the standalone grammar destination from the primary navigation and do not create a separate grammar learning section.
-3. Integrate exercises and tests into the relevant lessons or lesson review sections. They must not be primary navigation destinations.
+3. Integrate exercises into the relevant lessons or lesson review sections. Provide a separate Tests catalog as the fourth primary destination, and retain links to associated tests from lessons.
 4. Keep settings, account, privacy and optional progress information accessible through a compact secondary/profile/settings area, not as competing primary learning destinations.
 5. Replace runtime JSON-file content delivery with build-time content compilation and static prerendering of all published public learning content.
 6. Remove runtime fetch/XHR requests for JSON content manifests, lesson data, grammar data, exercises, tests and dictionary records.
@@ -927,7 +927,7 @@ Allow a grammar topic to belong to multiple categories.
 
 **9. Exercises, lesson reviews and immutable test attempts**
 
-Exercises and tests are part of the lesson flow. They must be reachable from relevant lessons, lesson practice or lesson review sections, not presented as separate primary navigation destinations.
+Exercises are part of the lesson flow and must be reachable from relevant lessons or review sections. Tests must be reachable both from the primary Tests catalog and from relevant lessons.
 
 Support reusable exercise types:
 
@@ -965,6 +965,7 @@ Support:
 
 - Test identifier.
 - CEFR level.
+- Difficulty rating from 1 to 5, represented by that many chili pepper (🌶️) icons and an accessible text label.
 - Questions.
 - Scoring rules.
 - Pass threshold.
@@ -2095,21 +2096,22 @@ Test:
 
 Design a clean, modern and responsive learning interface. Support mobile, tablet and desktop; prioritize mobile usability.
 
-The primary navigation must contain exactly three learning destinations:
+The primary navigation contains four learning destinations:
 
 1. **Уроци (Lessons)** — the main learning area, including courses, modules, lesson pages, grammar explanations, examples, exercises, tests and review activities.
 2. **Речник (Dictionary)** — searchable Spanish vocabulary with Bulgarian translations and word detail pages.
 3. **Флашкарти (Flashcards)** — user review and spaced-repetition learning.
+4. **Тестове (Tests)** — a catalog of authored tests filterable by CEFR level, with each test's level and chili difficulty rating visible.
 
-Do not show separate primary navigation items for Home, Courses, Grammar, Exercises, Tests, Progress or Settings.
+Do not show separate primary navigation items for Home, Courses, Grammar, Exercises, Progress or Settings.
 
-The landing page may be the default route within Уроци; it must not become a fourth primary learning destination. Course and module selection belongs inside Уроци. Grammar, exercises and tests belong in the relevant lesson flow.
+The landing page may be the default route; it is not a primary learning destination. Course and module selection belongs inside Уроци. Grammar and exercises belong in lesson context. Tests have their own catalog and may also be linked from relevant lessons.
 
 Account, interface preferences, content language mode, privacy, data export and synchronization controls may be available through a compact secondary settings/profile menu. Progress summaries should be contextual within lessons and flashcards, with any broader progress view placed in the secondary area rather than primary navigation.
 
 Include:
 
-- Clear three-destination navigation.
+- Clear four-destination navigation.
 - Visible but unobtrusive learning progress.
 - Consistent lesson layout.
 - Grammar explanations in lesson context.
@@ -2454,15 +2456,15 @@ Previously executed according to the user. Audit existing lessons, dictionary, n
 
 **Stage 4 — Exercises and flashcards**
 
-Previously executed according to the user. Audit the exercise engine, evaluation, flashcard interface, scheduling algorithm, packed tuple codec and benchmarks. Keep exercises and tests inside the lesson flow. Keep Flashcards as one of the three primary destinations. Do not redo working Stage 4 functionality.
+Previously executed according to the user. Audit the exercise engine, evaluation, flashcard interface, scheduling algorithm, packed tuple codec and benchmarks. Keep exercises inside the lesson flow. Keep Flashcards as a primary destination. Do not redo working Stage 4 functionality.
 
 **Pre-Stage 5 v2.11 Correction Phase — Mandatory before Stage 5**
 
 - Inspect current repository and map existing implementation to Stages 1–4.
 - Preserve user work and existing data.
-- Simplify primary navigation to Уроци, Речник and Флашкарти only.
+- Use primary navigation for Уроци, Речник, Флашкарти and Тестове.
 - Move grammar access into relevant lessons.
-- Move exercises and tests into relevant lessons and lesson review flows.
+- Move exercises into relevant lessons and lesson review flows; link relevant tests from those lessons while retaining a Tests catalog.
 - Move account, preferences, privacy and broad progress views to a compact secondary area.
 - Replace runtime JSON content delivery with build-time compilation and prerendered HTML for every published public learning route.
 - Remove runtime JSON content fetches and JSON content manifests.
@@ -2484,9 +2486,9 @@ Do not begin Stage 5 until the v2.11 correction phase has passed and the user ex
 
 Verify Lumi Cloud Free, create representative activities, integrate embeds, verify CSP and sandboxing, verify completion events.
 
-**Stage 7 — Formal tests and progress**
+**Stage 7 — Formal test execution and progress**
 
-Test engine, immutable attempt history, statistics and contextual progress summaries. Keep tests integrated into lesson flows; do not create a separate primary Tests destination.
+Test execution engine, immutable attempt history, statistics and contextual progress summaries. The top-level Tests destination is a catalog; formal attempt persistence and evaluation remain Stage 7 work.
 
 **Stage 8 — PWA and offline**
 

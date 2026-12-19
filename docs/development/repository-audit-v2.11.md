@@ -74,12 +74,12 @@ Stage 4 is now verified and closed for its defined scope. The compiler's strict 
 
 ### v2.11 correction result
 
-- The primary shell now contains exactly Lessons, Dictionary, and Flashcards. Settings and progress are behind the secondary menu.
-- Grammar topics referenced by a lesson are rendered in that lesson. Exercises and tests have explicit `lessonIds` source references and are shown in lesson context. The formal test destination remains a Stage 7 placeholder.
+- At the v2.11 correction closeout, the primary shell contained Lessons, Dictionary, and Flashcards; the user later approved Tests as a fourth primary destination. Settings and progress remain behind the secondary menu.
+- Grammar topics referenced by a lesson are rendered in that lesson. Exercises and tests have explicit `lessonIds` source references and are shown in lesson context. The Tests catalog is implemented; formal test execution remains Stage 7 work.
 - The compiler now creates separate lazy JavaScript modules for lessons, course data, grammar, exercises, tests, vocabulary, and a dictionary search index. Angular `PendingTasks` keeps SSR prerendering open until these modules resolve.
 - Browser learning-content loading no longer uses `HttpClient`. Public manifests, catalogs, and partitions are no longer emitted as JSON. The existing `/data/media/` location is retained for static media.
 - All authored lessons and vocabulary entries are represented in the generated route list and checked for prerendered HTML containing their authored titles/content. Legacy grammar redirects are exact; no wildcard route rewrite shadows public pages.
-- The build invariant check confirms there are no JSON artifacts in the deployment tree, no content-loader JSON endpoints in JS, exactly three primary destinations, all published lesson/dictionary routes, and no full dictionary search text in the initial JS entry scripts.
+- The v2.11 build invariant check confirmed there were no JSON artifacts in the deployment tree, no content-loader JSON endpoints in JS, three primary destinations, all published lesson/dictionary routes, and no full dictionary search text in the initial JS entry scripts.
 - Local static server checks returned 200 for a lesson and dictionary page, 301 for `/grammar/ser-identidad`, 200 for a client-only exercise path, and 404 for an unknown path. Cloudflare preview behavior was not tested.
 
 Latest production artifact measurements for the current two-word sample corpus:
@@ -99,6 +99,12 @@ The flashcard route and localStorage tuple implementation were preserved. New co
 ### Remaining work and limits
 
 - **Stage 5 remains not started:** IndexedDB migration, authentication UX, Firestore synchronization, conflict handling, and related personal-data flows still require explicit approval after this correction review.
-- **Stage 7 remains future work:** formal test attempt/evaluation behavior is not implemented; lessons only expose their authored test link/context.
+- **Stage 7 remains future work:** formal test attempt/evaluation behavior is not implemented; the current catalog and lesson links provide test discovery only.
 - **External hosting verification remains blocked:** no Cloudflare preview credentials or deployed site access were available for checking edge behavior, cache headers, CSP, or production 404/redirect handling.
 - `npm run format:check` still reports style issues in numerous untouched baseline files and in the user-authored v2.11 plan. All implementation files changed for this correction were checked with Prettier individually; no repository-wide formatting sweep was performed.
+
+## Follow-up — Tests catalog amendment
+
+The user approved Tests as a fourth top-level destination after the v2.11 correction. The application now has a Tests catalog with CEFR filters (A1, A2, B1, B2, C1, C2), a test detail view, and required `spiceLevel` ratings from 1 to 5. The UI shows one 🌶️ per point and exposes a localized text label for screen readers. Tests stay linked from lessons when associated. Formal test execution, immutable attempts, and progress history remain Stage 7 work.
+
+Verification for this amendment passed: `npm run test:content` (1 test), `npm test` (8 files / 21 tests), `npm run lint`, `npx tsc --noEmit -p tsconfig.tools.json`, and `npm run build`. The production build prerendered 8 static routes, validated all 8 public content routes, checked test difficulty bounds and four primary navigation links, and completed its artifact invariants. Its output was 2,577,518 bytes (943,783 gzip); initial JavaScript was 360,611 bytes (105,778 gzip). The development Angular build was interrupted and is not included in this verification result.

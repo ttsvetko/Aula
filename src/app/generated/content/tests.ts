@@ -4,6 +4,7 @@ export const content = [
     id: "prueba-primeros-pasos",
     kind: "test",
     level: "A1",
+    spiceLevel: 2,
     title: {
       es: "Repaso: primeros pasos",
     },
