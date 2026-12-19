@@ -1,11 +1,27 @@
 @use '@angular/material' as mat;
 
-@font-face { font-family: 'Noto Sans Local'; src: url('/assets/fonts/noto-sans-regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Noto Sans Local'; src: url('/assets/fonts/noto-sans-bold.ttf') format('truetype'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face {
+  font-family: 'Noto Sans Local';
+  src: url('/assets/fonts/noto-sans-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Local';
+  src: url('/assets/fonts/noto-sans-bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 @include mat.theme(
   (
-    color: mat.$azure-palette,
+    color: (
+      theme-type: light,
+      primary: mat.$red-palette,
+      tertiary: mat.$yellow-palette,
+    ),
     typography: system-ui,
     density: 0,
   )
@@ -13,6 +29,10 @@
 
 :root {
   color-scheme: light;
+  --flag-red: #aa151b;
+  --flag-yellow: #f1bf00;
+  --flag-cream: #fffaf0;
+  --flag-ink: #321b18;
   font-family:
     'Noto Sans Local',
     system-ui,
@@ -33,7 +53,9 @@
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

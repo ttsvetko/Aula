@@ -109,7 +109,7 @@ const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     }
     .test-card {
       padding: 1.25rem;
-      border: 1px solid #d5e0dc;
+      border: 1px solid #eadfd1;
       border-radius: 0.8rem;
       background: #fff;
     }
@@ -126,7 +126,7 @@ const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     .level {
       padding: 0.25rem 0.55rem;
       border-radius: 999px;
-      background: #e8f2ee;
+      background: #fff0c2;
       font-weight: 700;
     }
     .chili-rating {

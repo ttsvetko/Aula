@@ -30,6 +30,9 @@ import { SeoService } from '../../core/seo/seo.service';
       max-width: 46rem;
       margin: clamp(2rem, 8vw, 6rem) auto;
       padding: 2rem;
+      border-inline-start: 0.3rem solid var(--flag-red);
+      border-radius: 0.25rem 1rem 1rem 0.25rem;
+      background: linear-gradient(115deg, #fff2c9 0%, #fffaf0 72%);
     }
     .welcome__icon {
       color: var(--app-accent);
