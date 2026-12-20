@@ -10,30 +10,67 @@
     <a matButton routerLink="/flashcards">{{ locale.text('nav.flashcards') }}</a>
     <a matButton routerLink="/tests">{{ locale.text('nav.tests') }}</a>
   </nav>
+  <button class="mobile-menu-button" matButton type="button" aria-controls="mobile-drawer" [attr.aria-expanded]="mobileDrawer.opened" (click)="mobileDrawer.toggle()">
+    {{ locale.text('nav.menu') }}
+  </button>
   <details class="secondary-menu">
     <summary>{{ locale.text('nav.settings') }}</summary>
-    <div class="preferences">
-      <label>
-        <span>{{ locale.text('settings.interfaceLanguage') }}</span>
-        <select [value]="locale.language()" (change)="onLanguageChange($event)">
-          <option value="bg">Български</option>
-          <option value="es">Español</option>
-        </select>
-      </label>
-      <label>
-        <span>{{ locale.text('settings.contentMode') }}</span>
-        <select [value]="locale.contentMode()" (change)="onContentModeChange($event)">
-          <option value="es-only">{{ locale.text('settings.spanishOnly') }}</option>
-          <option value="es-bg">{{ locale.text('settings.bilingual') }}</option>
-        </select>
-      </label>
+    <div class="settings-panel">
+      <div class="preferences">
+        <label>
+          <span>{{ locale.text('settings.interfaceLanguage') }}</span>
+          <select [value]="locale.language()" (change)="onLanguageChange($event)">
+            <option value="bg">Български</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+        <label>
+          <span>{{ locale.text('settings.contentMode') }}</span>
+          <select [value]="locale.contentMode()" (change)="onContentModeChange($event)">
+            <option value="es-only">{{ locale.text('settings.spanishOnly') }}</option>
+            <option value="es-bg">{{ locale.text('settings.bilingual') }}</option>
+          </select>
+        </label>
+      </div>
+      <nav class="secondary-links" [attr.aria-label]="locale.text('nav.settings')">
+        <a routerLink="/settings">{{ locale.text('nav.settings') }}</a>
+        <a routerLink="/progress">{{ locale.text('nav.progress') }}</a>
+      </nav>
     </div>
-    <nav class="secondary-links" [attr.aria-label]="locale.text('nav.settings')">
-      <a routerLink="/settings">{{ locale.text('nav.settings') }}</a>
-      <a routerLink="/progress">{{ locale.text('nav.progress') }}</a>
-    </nav>
   </details>
 </header>
+<mat-sidenav-container class="mobile-drawer-container">
+  <mat-sidenav #mobileDrawer id="mobile-drawer" class="mobile-drawer" mode="over" position="end">
+    <nav class="drawer-nav" [attr.aria-label]="locale.text('a11y.primaryNavigation')">
+      <a matButton routerLink="/courses" (click)="mobileDrawer.close()">{{ locale.text('nav.courses') }}</a>
+      <a matButton routerLink="/dictionary" (click)="mobileDrawer.close()">{{ locale.text('nav.dictionary') }}</a>
+      <a matButton routerLink="/flashcards" (click)="mobileDrawer.close()">{{ locale.text('nav.flashcards') }}</a>
+      <a matButton routerLink="/tests" (click)="mobileDrawer.close()">{{ locale.text('nav.tests') }}</a>
+      <a matButton routerLink="/progress" (click)="mobileDrawer.close()">{{ locale.text('nav.progress') }}</a>
+      <a matButton routerLink="/settings" (click)="mobileDrawer.close()">{{ locale.text('nav.settings') }}</a>
+    </nav>
+    <div class="drawer-preferences">
+      <h2>{{ locale.text('nav.settings') }}</h2>
+      <div class="preferences">
+        <label>
+          <span>{{ locale.text('settings.interfaceLanguage') }}</span>
+          <select [value]="locale.language()" (change)="onLanguageChange($event)">
+            <option value="bg">Български</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+        <label>
+          <span>{{ locale.text('settings.contentMode') }}</span>
+          <select [value]="locale.contentMode()" (change)="onContentModeChange($event)">
+            <option value="es-only">{{ locale.text('settings.spanishOnly') }}</option>
+            <option value="es-bg">{{ locale.text('settings.bilingual') }}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content aria-hidden="true"></mat-sidenav-content>
+</mat-sidenav-container>
 <main id="main-content"><router-outlet /></main>
 <footer class="site-footer">
   <span>{{ locale.text('app.tagline') }}</span>
