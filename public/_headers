@@ -19,5 +19,8 @@
 /*.css
   Cache-Control: public, max-age=31536000, immutable
 
-https://*.pages.dev/*
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex

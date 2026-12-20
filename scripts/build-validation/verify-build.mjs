@@ -7,9 +7,7 @@ import ts from 'typescript';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const packageJson = JSON.parse(await readFile(path.join(projectRoot, 'package.json'), 'utf8'));
-const angularJson = JSON.parse(await readFile(path.join(projectRoot, 'angular.json'), 'utf8'));
-const outputRoot = path.join(projectRoot, 'dist', packageJson.name, 'browser');
-assert.equal(angularJson.projects[packageJson.name].architect.build.options.outputMode, 'static');
+const outputRoot = path.join(projectRoot, 'dist', 'analog', 'public');
 
 for (const relativePath of [
   'index.html',
@@ -125,7 +123,7 @@ assert.ok(
   ),
 );
 for (const [, destination, status] of redirects.filter(([, , code]) => code === '200')) {
-  assert.equal(destination, '/index.csr.html');
+  assert.equal(destination, '/index.csr');
 }
 
 const sitemap = await readFile(path.join(outputRoot, 'sitemap.xml'), 'utf8');
@@ -167,8 +165,18 @@ for (const route of ['/', '/courses', '/dictionary', ...prerenderRoutes]) {
 }
 
 const outputEntries = await readdir(outputRoot, { recursive: true, withFileTypes: true });
+assert.ok(
+  !outputEntries.some((entry) => entry.name === '_worker.js'),
+  'Cloudflare Pages output must contain static files only, without a Worker bundle',
+);
 const jsonArtifacts = outputEntries.filter(
   (entry) => entry.isFile() && entry.name.endsWith('.json'),
+);
+const flashcardsShell = await readFile(path.join(outputRoot, 'flashcards.html'), 'utf8');
+assert.doesNotMatch(
+  flashcardsShell,
+  /<app-flashcards\b/u,
+  'personal flashcard route must be client rendered',
 );
 assert.deepEqual(
   jsonArtifacts.map((entry) => entry.name),

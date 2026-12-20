@@ -1,16 +1,16 @@
 # Client-only route families: exact base paths and nested paths are intentional.
-/dashboard /index.csr.html 200
-/dashboard/* /index.csr.html 200
-/progress /index.csr.html 200
-/progress/* /index.csr.html 200
-/settings /index.csr.html 200
-/settings/* /index.csr.html 200
-/flashcards /index.csr.html 200
-/flashcards/* /index.csr.html 200
-/exercises /index.csr.html 200
-/exercises/* /index.csr.html 200
-/tests /index.csr.html 200
-/tests/* /index.csr.html 200
+/dashboard /index.csr 200
+/dashboard/* /index.csr 200
+/progress /index.csr 200
+/progress/* /index.csr 200
+/settings /index.csr 200
+/settings/* /index.csr 200
+/flashcards /index.csr 200
+/flashcards/* /index.csr 200
+/exercises /index.csr 200
+/exercises/* /index.csr 200
+/tests /index.csr 200
+/tests/* /index.csr 200
 # Legacy grammar topic URLs resolve only when a lesson references that topic.
 /grammar /courses 301
 /grammar/ser-identidad /lessons/presentarse 301

@@ -689,7 +689,7 @@ export async function compileContentTree(
   const redirects = [
     '# Client-only route families: exact base paths and nested paths are intentional.',
     ...['dashboard', 'progress', 'settings', 'flashcards', 'exercises', 'tests'].flatMap(
-      (route) => [`/${route} /index.csr.html 200`, `/${route}/* /index.csr.html 200`],
+      (route) => [`/${route} /index.csr 200`, `/${route}/* /index.csr 200`],
     ),
     '# Legacy grammar topic URLs resolve only when a lesson references that topic.',
     '/grammar /courses 301',

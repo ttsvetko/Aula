@@ -6,6 +6,7 @@
     "start": "ng serve",
     "start:prod": "npm run build && node scripts/serve-production.mjs",
     "build": "npm run content:compile && ng build && node scripts/build-validation/verify-build.mjs",
+    "preview:pages": "wrangler pages dev dist/analog/public",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:content": "node --import tsx --test tests/content/*.test.ts",
@@ -25,6 +26,7 @@
     "npm": "11.12.x"
   },
   "dependencies": {
+    "@analogjs/router": "^3.2.0",
     "@angular/cdk": "22.3.4",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
@@ -34,21 +36,21 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
-    "@angular/ssr": "^22.3.2",
     "@lucide/angular": "1.94.0",
-    "express": "^5.1.0",
     "firebase": "13.5.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@analogjs/platform": "^3.2.0",
+    "@analogjs/vite-plugin-angular": "^3.2.0",
+    "@analogjs/vite-plugin-nitro": "^3.2.0",
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "6.0.0",
-    "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
@@ -62,7 +64,9 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "8.76.0",
     "unified": "11.0.5",
+    "vite": "^8.0.0",
     "vitest": "^5.0.0",
+    "wrangler": "^4.176.0",
     "yaml": "2.9.1"
   },
   "overrides": {
@@ -73,5 +77,6 @@
       "glob": "14.0.6"
     },
     "minimatch": "11.0.18"
-  }
+  },
+  "type": "module"
 }

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const siteRoot = path.join(projectRoot, 'dist/hola-espanol/browser');
+const siteRoot = path.join(projectRoot, 'dist/analog/public');
 const redirectsPath = path.join(siteRoot, '_redirects');
 const mimeTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],

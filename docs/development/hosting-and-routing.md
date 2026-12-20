@@ -1,6 +1,6 @@
 # Hosting and routing
 
-Angular is configured for static output with file-format prerendering. The landing page, course and lesson pages, dictionary listing, and dictionary entries are prerendered from the generated public route list. Grammar is rendered inside its lessons. The build also emits `index.csr.html` as the client-rendered entry document. Deploy only `dist/hola-espanol/browser` to Cloudflare Pages; server build files outside that directory are not part of the site artifact.
+AnalogJS 3 is configured for static output with Vite prerendering. The landing page, course catalog and module pages, lesson pages, dictionary listing, and dictionary entries are prerendered from the content compiler's generated public route list. Grammar is rendered inside its lessons. The build also emits `index.csr.html` as the client-rendered entry document for personal interaction routes. Deploy only `dist/analog/public` to Cloudflare Pages; server build files outside that directory are not part of the site artifact. No Worker or Pages Function is required.
 
 Run `npm run start:prod` to build the production artifact and serve that static directory locally. This uses the same prerendered files and `_redirects` client-route mappings as the Pages deployment, without invoking Angular's watch-mode development server.
 

@@ -29,7 +29,7 @@ npm run content:validate
 npm run build
 ```
 
-The production static site is emitted to `dist/hola-espanol/browser`; deploy that directory to Cloudflare Pages. See [development setup](docs/development/setup.md), [architecture](docs/development/architecture.md), and the [Stage 1 report](docs/development/stage-1-report.md) for boundaries and verification status.
+The production static site is emitted to `dist/analog/public`; deploy that directory to Cloudflare Pages. Run `npm run preview:pages` to serve the generated output with Wrangler locally. See [development setup](docs/development/setup.md), [architecture](docs/development/architecture.md), and the [AnalogJS 3 migration report](docs/development/analogjs-3-migration-report.md) for architecture and verification details.
 
 ## OpenSpec
 
